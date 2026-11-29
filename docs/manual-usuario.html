@@ -85,7 +85,7 @@
 
 <div class="wrap">
 <nav class="toc" aria-label="Índice">
-  <div class="grp">Começar</div><a href="#atlas">Atlas visual</a><a href="#carga">Carregamento e idiomas</a><a href="#v015">Conceito, história e o estudo</a><a href="#v014">Análise, variações e histotripsia</a><a href="#v013">Mapa do atlas e referências</a><a href="#v012">Corpo, aparelho e níveis</a><a href="#v011">Pontos, gestos e diário</a><a href="#sobre">O que é o axon</a><a href="#acesso">Primeiros passos</a><a href="#tela">Anatomia da tela</a>
+  <div class="grp">Começar</div><a href="#atlas">Atlas visual</a><a href="#carga">Carregamento e idiomas</a><a href="#v016">Seu contexto</a><a href="#v015">Conceito, história e o estudo</a><a href="#v014">Análise, variações e histotripsia</a><a href="#v013">Mapa do atlas e referências</a><a href="#v012">Corpo, aparelho e níveis</a><a href="#v011">Pontos, gestos e diário</a><a href="#sobre">O que é o axon</a><a href="#acesso">Primeiros passos</a><a href="#tela">Anatomia da tela</a>
   <div class="grp">Navegar</div><a href="#escalas">Zoom semântico em 5 escalas</a><a href="#janelas">Janelas e Dock</a><a href="#paineis">Painéis laterais</a>
   <div class="grp">Simular</div><a href="#apps">Os 8 mini-apps</a><a href="#simulacao">Modo Simulação</a><a href="#modalidades">Modalidades</a><a href="#integrativa">Medicina integrativa</a><a href="#reflexos">Pontos reflexos e camadas</a><a href="#mesa">Mesa, imagens e plano</a><a href="#calibre">Calibre do axônio e grafo</a><a href="#portal">Portal, agenda e podcast</a><a href="#fluxos">Fluxos de trabalho</a>
   <div class="grp">Interpretar</div><a href="#procedencia">Etiquetas de procedência</a><a href="#seguranca">4 fronteiras de segurança</a><a href="#limites">O que os números autorizam</a>
@@ -352,6 +352,14 @@
     <li>No Modo Simulação, os pontos continuam visíveis como alvo: aplique o instrumento sobre eles para ver o recrutamento naquele local.</li>
   </ol>
   <div class="note warn">Os pontos são localizações de referência projetadas sobre um único corpo e servem para ensino. A correspondência com meridianos é a da tradição chinesa e não é mostrada como relação anatômica. Nada aqui indica onde ou como tratar um paciente.</div>
+</section>
+
+<section id="v016">
+  <h2>Seu contexto: profissão e procedimento <span class="mono">v0.16</span></h2>
+  <p>Na primeira visita, o axon pergunta quem você é e qual procedimento vai estudar. A interface passa a mostrar as funções desse contexto, e o painel <b>Seu contexto</b> reúne os atalhos. Para trocar, use o chip no topo da tela (ex.: "🩺 Fisioterapeuta · TENS ▾"). Para ver tudo, marque "mostrar a interface completa". O contexto muda só o que aparece; os cálculos são os mesmos.</p>
+  <h3>Profissões</h3><div class="scroll"><table class="stack"><tr><th>Perfil</th><th>O que aparece</th></tr><tr><td>🩺 Fisioterapeuta</td><td>Bandeja, novo caso, paciente, variações, prova de conceito; atalhos para cartão do paciente, registro de testes e explicação do cálculo.</td></tr><tr><td>⚕ Médico(a)</td><td>Caso clínico, segurança, preditor, grafos e imagem; atalhos para imagem, sistema nervoso central e o capítulo de segurança.</td></tr><tr><td>🎓 Estudante</td><td>Prova de conceito, história, livro, guia e níveis de zoom; o cartão de variações teciduais fica oculto para simplificar.</td></tr><tr><td>∂ Físico(a)</td><td>Análise do código, variações, sensibilidade, força-duração, ruído e grafos.</td></tr></table></div>
+  <h3>Procedimentos</h3><div class="scroll"><table class="stack"><tr><th>Procedimento</th><th>Modalidades, instrumento e atalhos</th></tr><tr><td>Acupuntura e acupressão</td><td>Acupressão e EA · sonda de pressão · atlas (mapa) · cenário EA 2/100 Hz · capítulo de pontos. A agulha sem corrente é representada pela estimulação mecânica (premissa).</td></tr><tr><td>Eletroacupuntura</td><td>EA e acupressão · eletroacupuntura na bandeja · atlas (mapa) · cenário EA 2/100 Hz.</td></tr><tr><td>Auriculoterapia e taVNS</td><td>taVNS e acupressão · clipe auricular · atlas (aurículo, GB/T 13734-2008) · cenário taVNS.</td></tr><tr><td>TENS</td><td>TENS e interferência temporal · estimulador TENS · cenário TENS convencional · capítulo de dor.</td></tr><tr><td>Estimulação medular e kHz</td><td>SCS, TI e TENS · cenário de bloqueio por kHz (só teórico).</td></tr><tr><td>Ultrassom focalizado</td><td>LIFU e optoacústica · transdutor LIFU.</td></tr><tr><td>Histotripsia</td><td>Histotripsia e LIFU · transdutor de histotripsia · capítulo de histotripsia.</td></tr><tr><td>Todas as técnicas</td><td>Todas as modalidades.</td></tr></table></div>
+  <p>Link direto: <span class="mono">simulador.html?perfil=fisio&amp;proc=tens</span> (perfis: fisio, med, estud, fis; procedimentos: acup, ea, aur, tens, scs, us, histo, all).</p>
 </section>
 
 <section id="v015">
@@ -690,7 +698,7 @@
 
 </main>
 </div>
-<footer>axon v0.15.0-alpha · Manual do Usuário · ferramenta de pesquisa e ensino in silico — não é dispositivo médico · <a href="../#novidades">página do projeto</a> · <a href="manual-tecnico.html">manual técnico</a></footer>
+<footer>axon v0.16.0-alpha · Manual do Usuário · ferramenta de pesquisa e ensino in silico — não é dispositivo médico · <a href="../#novidades">página do projeto</a> · <a href="manual-tecnico.html">manual técnico</a></footer>
 <script src="doc.js"></script>
 <script src="../js/boot.js"></script>
 <script src="../js/autotrans.js"></script>

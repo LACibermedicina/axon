@@ -324,5 +324,5 @@
     document.addEventListener("axon:patient", () => memo.clear());
   }
   boot();
-  g.AxonAnalysis = { LIT, hC, IthC, ithCfast, ith, dstar, open: (id, tab) => { if (id === "variation" && tab) V2.tab = tab; if (id === "mathdesc" && tab) D1.tab = tab; if (id === "history" && tab) H3.tab = tab; A().openApp(id); }, CTX };
+  g.AxonAnalysis = { LIT, hC, IthC, ithCfast, ith, dstar, open: (id, tab, sc) => { if (id === "variation" && tab) V2.tab = tab; if (id === "variation" && sc) V2.sc = sc; if (id === "mathdesc" && tab) D1.tab = tab; if (id === "history" && tab) H3.tab = tab; A().openApp(id); }, CTX };
 })(window);

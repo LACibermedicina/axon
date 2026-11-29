@@ -14,6 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/portal.css">
+<style>.ctxentry{margin:22px auto 0;max-width:1100px}.ctxentry h3{margin:0 0 4px}.ctxentry p{margin:0 0 10px;opacity:.85}.ctxentry-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ctxentry-g a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid rgba(127,140,155,.35);text-decoration:none;color:inherit;transition:transform .12s,border-color .12s}.ctxentry-g a:hover{transform:translateY(-2px);border-color:#1fa58b}
+.ctxentry-g i{font-style:normal;font-size:22px}.ctxentry-g span{font-size:12.5px;opacity:.8}</style>
 </head>
 <body>
 <header class="top">
@@ -62,6 +65,8 @@
 <section id="conceito" class="band tint">
   <div class="sec-head"><h2>Prova de conceito: o modelo preditivo em poucas linhas</h2><p>Antes do simulador completo, o essencial: um núcleo mínimo, comentado linha por linha, que calcula por que o tato acende antes da dor. Mova a distância e a corrente; clique numa linha para ver o cálculo dela.</p></div>
   <div data-axon-poc="simulador.html"></div>
+  <div class="ctxentry"><h3>Entrar no simulador pelo seu contexto</h3><p>Escolha quem você é; no simulador você escolhe o procedimento, e a interface mostra só as funções relacionadas. Dá para trocar a qualquer momento.</p>
+    <div class="ctxentry-g"><a href="simulador.html?perfil=fisio"><i>🩺</i><b>Fisioterapeuta</b><span>aplicação, dosagem, pontos e testes</span></a><a href="simulador.html?perfil=med"><i>⚕</i><b>Médico(a)</b><span>caso clínico, segurança e evidência</span></a><a href="simulador.html?perfil=estud"><i>🎓</i><b>Estudante</b><span>conceito, livro e história</span></a><a href="simulador.html?perfil=fis"><i>∂</i><b>Físico(a)</b><span>equações, código e sensibilidade</span></a></div></div>
 </section>
 
 <!-- ============================================================ documentação do estudo (Semana da Física) -->

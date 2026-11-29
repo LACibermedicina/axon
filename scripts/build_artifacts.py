@@ -20,7 +20,9 @@ def inline(page: pathlib.Path) -> str:
             return f'src="data:image/jpeg;base64,{base64.b64encode(f.read_bytes()).decode()}"' if f.exists() else m.group(0)
         html = re.sub(r'src="(img/[^"]+\.jpg)"', img, html)
     for rel, url in links.items():
-        html = html.replace(f'href="{rel}"', f'href="{url}"')
+        html = html.replace(f'href="{rel}"', f'href="{url}"').replace(f'data-axon-poc="{rel}"', f'data-axon-poc="{url}"')
+    # links com contexto (?perfil=…&proc=…) vão para o site, que lê a URL; o artefato do simulador não recebe a query
+    html = re.sub(r'href="(?:\.\./)?simulador\.html\?([^"]+)"', r'href="https://axon.m3d.pro/simulador.html?\1"', html)
     return html
 out = root / "dist"; out.mkdir(exist_ok=True)
 for src, name in [("docs/manual-usuario.html", "manual-usuario.html"), ("docs/manual-tecnico.html", "manual-tecnico.html"), ("site/index.html", "site.html"), ("frontend/simulador.html", "axon-standalone.html"), ("frontend/index.html", "inicio.html")]:

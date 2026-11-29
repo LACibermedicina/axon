@@ -2,6 +2,29 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.16.0-alpha] — 2026-11-29
+
+Interface segmentada pelo contexto do usuário: profissão × procedimento.
+
+### Adicionado
+- **Escolha do contexto em dois passos (`profile.js`)**, que aparece na primeira visita, quando a carga termina:
+  1. **Quem é você:** fisioterapeuta, médico(a), estudante ou físico(a).
+  2. **Procedimento:** acupuntura e acupressão, eletroacupuntura, auriculoterapia e taVNS, TENS, estimulação medular e kHz, ultrassom focalizado, histotripsia ou todas as técnicas.
+  - "Pular" abre a interface completa.
+- **A interface se adapta ao contexto:**
+  - **Profissão:** o dock e os ícones da área de trabalho mostram só as funções relacionadas, e o cartão de variações teciduais some para estudantes.
+  - **Procedimento:** os botões de modalidade mostram só as do procedimento. A modalidade e o instrumento da bandeja passam a ser os do procedimento.
+- **Painel "Seu contexto"** (no painel de propriedades), com os atalhos do contexto:
+  - instrumento na bandeja, aba do atlas (mapa ou aurículo), cenário terapêutico em Variações, capítulo do livro;
+  - atalhos da profissão: cartão do paciente e registro de testes; imagem e sistema nervoso central; prova de conceito e linha do tempo; análise do código e sensibilidade.
+  - Avisos de premissa por procedimento. Exemplo: a agulha sem corrente é representada pela acupressão, e o bloqueio por kHz não é modelado.
+- **Troca a qualquer momento:**
+  - chip na barra superior (ex.: "🩺 Fisioterapeuta · TENS ▾");
+  - opção "mostrar a interface completa".
+  - O contexto fica guardado no navegador.
+- **Link direto:** `simulador.html?perfil=fisio&proc=tens` entra no contexto. Só com `?perfil=` o simulador abre no passo do procedimento. A página inicial ganhou atalhos "Entrar pelo seu contexto".
+- O contexto muda só o que aparece na tela: nenhum cálculo muda.
+
 ## [0.15.1-alpha] — 2026-11-29
 
 Correção do deploy na VPS.

@@ -109,7 +109,7 @@
   const APPS = {};
   // Painel de propriedades: janelas de propriedades abrem incorporadas ao painel direito; ⇱ (ou arrastar o título) solta
   // como janela; ⇲ (ou soltar a janela sobre o painel) reincorpora. A escolha de cada janela fica guardada.
-  const DOCK0 = { patientcard: 1, patient: 1, explain: 1, tests: 1, morpho: 1, terminals: 1, monitor: 1, reflex: 1, depth: 1, relations: 1 };
+  const DOCK0 = { ctx: 1, patientcard: 1, patient: 1, explain: 1, tests: 1, morpho: 1, terminals: 1, monitor: 1, reflex: 1, depth: 1, relations: 1 };
   const DOCK = (() => { try { return Object.assign({}, DOCK0, JSON.parse(localStorage.getItem("axon.dock.v1") || "{}")); } catch (e) { return Object.assign({}, DOCK0); } })();
   const saveDock = () => { try { localStorage.setItem("axon.dock.v1", JSON.stringify(DOCK)); } catch (e) {} };
   function propsHost() {
