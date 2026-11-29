@@ -44,7 +44,7 @@
     e.innerHTML = `<div class="bx"><div class="hd"><h2>${title}</h2><span class="pc">${Math.floor(p)}%</span></div><div class="sb">${esc(sub)}</div><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div>
       <ul>${ks.map(k => { const t = T[k]; const cls = t.state === "ok" ? "ok" : t.state === "err" ? "err" : t.state === "run" ? "run" : "wait";
         return `<li class="${cls}"><span class="st"></span><span class="lb">${esc(t.label)}${t.detail ? `<small>${esc(t.detail)}</small>` : ""}</span><span class="in">${esc(t.info || (cls === "wait" ? "na fila" : cls === "ok" ? "pronto" : ""))}</span>${cls === "run" ? `<span class="mini"><i style="width:${(t.frac * 100).toFixed(0)}%"></i></span>` : ""}</li>`; }).join("")}</ul>
-      <div class="ft"><span>${errs ? `${errs} etapa(s) indisponível(is): o app segue sem elas.` : "A interação fica liberada quando tudo estiver carregado."} · ${el2} s</span>${e.dataset.stuck ? `<button data-go>Continuar assim mesmo</button>` : ""}</div></div>`;
+      <div class="ft"><span>${errs ? `${errs} etapa(s) indisponível(is): o app segue sem elas.` : "A interação é liberada com pele, esqueleto, órgãos e vasos; os músculos chegam em segundo plano."} · ${el2} s</span>${e.dataset.stuck ? `<button data-go>Continuar assim mesmo</button>` : ""}</div></div>`;
     const go = e.querySelector("[data-go]"); if (go) go.onclick = ev => { ev.stopPropagation(); finish(true); };
   }
   let raf = 0; const paint = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); check(); }); };
@@ -73,7 +73,8 @@
   async function fetchProgress(url, key, label, as = "arrayBuffer", sizeHint) {
     const t = task(key, label); t.progress(0, "conectando…");
     const r = await fetch(url); if (!r.ok) { t.fail("HTTP " + r.status); throw new Error(r.status); }
-    const total = +r.headers.get("content-length") || sizeHint || 0;
+    // com gzip, content-length é o tamanho comprimido e o corpo chega descomprimido: usa o tamanho real do manifesto
+    const total = (r.headers.get("content-encoding") ? sizeHint : +r.headers.get("content-length") || sizeHint) || 0;
     if (!r.body || !r.body.getReader) { const v = await r[as](); t.progress(.9, "recebido"); return v; }
     const rd = r.body.getReader(), chunks = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; t.progress(total ? Math.min(.92, got / total * .92) : Math.min(.9, got / (got + 4e6)), total ? `${kb(got)} de ${kb(total)}` : kb(got)); }

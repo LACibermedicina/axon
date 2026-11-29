@@ -27,9 +27,17 @@
     kilgore: { t: "Kilgore KL, Bhadra N. Reversible nerve conduction block using kilohertz frequency alternating current. Neuromodulation. 2014;17(3):242-54.", pmid: "23924075", doi: "10.1111/ner.12100" },
     loken: { t: "Löken LS, Wessberg J, Morrison I, McGlone F, Olausson H. Coding of pleasant touch by unmyelinated afferents in humans. Nat Neurosci. 2009;12(5):547-8.", pmid: "19363489", doi: "10.1038/nn.2312" },
     peuker: { t: "Peuker ET, Filler TJ. The nerve supply of the human auricle. Clin Anat. 2002;15(1):35-7.", pmid: "11835542", doi: "10.1002/ca.1089" },
+    hh52: { t: "Hodgkin AL, Huxley AF. A quantitative description of membrane current and its application to conduction and excitation in nerve. J Physiol. 1952;117(4):500-44.", pmid: "12991237", doi: "10.1113/jphysiol.1952.sp004764" },
+    wall67: { t: "Wall PD, Sweet WH. Temporary abolition of pain in man. Science. 1967;155(3758):108-9.", pmid: "6015561", doi: "10.1126/science.155.3758.108" },
+    mw65: { t: "Melzack R, Wall PD. Pain mechanisms: a new theory. Science. 1965;150(3699):971-9.", pmid: "5320816", doi: "10.1126/science.150.3699.971" },
+    pelot: { t: "Pelot NA, Behrend CE, Grill WM. On the parameters used in finite element modeling of compound peripheral nerves. J Neural Eng. 2019;16(1):016007.", pmid: "30507555", doi: "10.1088/1741-2552/aaeb0c" },
+    assaf: { t: "Assaf Y, Blumenfeld-Katzir T, Yovel Y, Basser PJ. AxCaliber: a method for measuring axon diameter distribution from diffusion MRI. Magn Reson Med. 2008;59(6):1347-54.", pmid: "18506799", doi: "10.1002/mrm.21577" },
+    hursh: { t: "Hursh JB. Conduction velocity and diameter of nerve fibers. Am J Physiol. 1939;127(1):131-9.", doi: "10.1152/ajplegacy.1939.127.1.131" },
+    gasser27: { t: "Gasser HS, Erlanger J. The rôle played by the sizes of the constituent fibers of a nerve trunk in determining the form of its action potential wave. Am J Physiol. 1927;80(3):522-47.", doi: "10.1152/ajplegacy.1927.80.3.522" },
   };
-  const cite = (...k) => k.map(x => `<small class="cit">${esc(LIT[x].t)} PMID ${LIT[x].pmid} · ${doi(LIT[x].doi)}</small>`).join("");
-  const refsOf = keys => `<ol class="refs small">${keys.map(k => `<li>${esc(LIT[k].t)} PMID ${LIT[k].pmid}. ${doi(LIT[k].doi)}</li>`).join("")}</ol>`;
+  const pm = x => LIT[x].pmid ? `PMID ${LIT[x].pmid} · ` : "";
+  const cite = (...k) => k.map(x => `<small class="cit">${esc(LIT[x].t)} ${pm(x)}${doi(LIT[x].doi)}</small>`).join("");
+  const refsOf = keys => `<ol class="refs small">${keys.map(k => `<li>${esc(LIT[k].t)} ${pm(k)}${doi(LIT[k].doi)}</li>`).join("")}</ol>`;
   // ------------------------------------------------------------------ cabo contínuo passivo (fibras amielínicas) — estimativa [PREMISSA]
   // mesma estrutura do núcleo, mas sem mielina: segmentos de 50 µm, membrana em toda a superfície (cm 1 µF/cm², gl 0,3 mS/cm²)
   function hC(D, r, o = {}) {
@@ -120,10 +128,57 @@
     const curve = []; for (let x = 1; x <= 16; x *= 1.08) curve.push([x, ith(x, r, { pw })]); curve.push([16, ith(16, r, { pw })]);
     plot($("#anPlot", b), [{ pts: curve, col: "#3ee6c5", n: "I_th(D)" }, { pts: [[1, I], [16, I]], col: "#ff7a59", dash: [5, 4], w: 1.4, n: "I_ef" }], { xlog: true, ylog: true, xl: "diâmetro D (µm)", yl: "limiar (mA)", bands, marks: isFinite(ds) ? [{ x: ds, y: I, t: "D* " + fmt(ds, 1) + " µm" }] : [] });
   }
+  // ------------------------------------------------------------------ contexto de cada função do código (aba Código)
+  const ASP = [["neuro", "🧠", "Neurofisiologia"], ["clin", "🩺", "Relevância clínica"], ["mat", "∑", "Contexto matemático"], ["sim", "⚙", "Importância na simulação"], ["lim", "⚠", "Limitações"], ["next", "→", "Próximas versões"]];
+  const CTX = {
+    h: { neuro: `Em fibras mielinizadas o campo externo só entra pelos nós de Ranvier. Internodo L ≈ 100·D e razão g ≈ 0,7 tornam a geometria proporcional ao calibre: a fibra grossa tem nós mais espaçados e capta uma diferença de potencial maior entre vizinhos. É a origem física do recrutamento inverso (grossas antes de finas). ${tag("lit")}`,
+      clin: `Explica por que TENS, eletroacupuntura e estimulação de nervo produzem primeiro formigamento (Aβ) e só com mais intensidade dor (Aδ): a dose clínica costuma ser ajustada "até o formigamento" (Wall e Sweet, 1967), e a teoria do portão (Melzack e Wall, 1965) aproveita justamente esse acesso preferencial às fibras grossas. Também mostra por que aproximar o eletrodo do nervo baixa o limiar.`,
+      mat: `Sistema linear de EDOs, um por nó: C·dVₙ/dt = −g·Vₙ + Gₐ·(Vₙ₋₁ − 2Vₙ + Vₙ₊₁) + Gₐ·(Vₑ,ₙ₋₁ − 2Vₑ,ₙ + Vₑ,ₙ₊₁). O último termo é a função de ativação: a segunda diferença (curvatura discreta) do campo. Integração por Euler explícito, Δt = 1 µs, estável porque Δt < C/(g + 4Gₐ). Como tudo é linear na corrente, basta simular 1 A: h é o pico de V por ampère.`,
+      sim: `Tudo o que responde "quem dispara" passa por h: limiar, D*, frações por classe, curvas de recrutamento, sensação prevista, registro de testes e o fascículo do nível 3. Tem gêmeo em Python no servidor com paridade testada (expoente 1,1266; razão Aδ/Aβ 3,2077 a 1 mm). ${tag("mod")}`,
+      lim: `Membrana passiva: sem canais de Na⁺/K⁺ não há disparo, propagação, bloqueio anódico, refratariedade nem efeito da frequência. O critério de 20 mV é premissa. Fonte pontual em meio homogêneo e isotrópico: pele, gordura, perineuro e endoneuro ficam de fora, e só o perineuro já pode elevar os limiares em até cerca de 130 % (Pelot et al., 2019). A cronaxia sai abaixo de 20 µs, contra 459–665 µs medidos em humanos (Mogyoros et al., 1996). ${tag("pre")}`,
+      next: `Membrana ativa do modelo MRG (McIntyre et al., 2002); campo por elementos finitos com perineuro e endoneuro; pulso bifásico e trens de pulsos; temperatura; confronto com limiares publicados antes de qualquer validação (ASME V&V 40, Fase 0).`,
+      refs: ["mcneal", "rattay", "wall67", "mw65", "pelot", "mogy", "mrg"] },
+    Ith: { neuro: `Limiar de ativação: a menor corrente que leva o nó central 20 mV acima do repouso. No nervo real o disparo depende da ativação dos canais de sódio; aqui um critério de tensão substitui essa dinâmica. ${tag("pre")}`,
+      clin: `O que tem sentido clínico é o limiar relativo entre classes: a 1 mm, Aδ (3 µm) precisa de cerca de 3,2 vezes a corrente de Aβ (9 µm). Os miliampères absolutos são ordens de grandeza e não servem para definir dose em pessoas.`,
+      mat: `I<sub>th</sub> = V<sub>th</sub>/h. Por ser linear, dobrar V<sub>th</sub> dobra o limiar (a aba Verificação confere isso) e ρₑ multiplica todos os limiares por 1/ρₑ, cancelando-se nas razões. A lei de potência I ∝ D<sup>−1,13</sup> não está escrita no código: emerge do ajuste dos limiares de 1 a 16 µm.`,
+      sim: `É chamada milhares de vezes: na grade 16 × 5 (diâmetro × distância) que alimenta o Monte Carlo de 20 000 fibras por interpolação log-log, nas curvas da aba Calcular e nos cenários de Variações.`,
+      lim: `Mesmo V<sub>th</sub> para todas as classes; sem acomodação a pulsos lentos; a dependência da duração do pulso vem só da cinética passiva, por isso a curva força-duração humana não é reproduzida.`,
+      next: `Limiar por critério de propagação (potencial de ação que chega a um nó distante) no modelo ativo, e calibração contra curvas força-duração humanas.`, refs: ["mcneal", "mogy"] },
+    Dstar: { neuro: `Em cada corrente existe um calibre mínimo que dispara; acima dele, todas as fibras à mesma distância disparam. É a "ordem por tamanho" do estímulo elétrico externo, o inverso do recrutamento natural.`,
+      clin: `Traduz intensidade em "até que classe a corrente chega": com D* abaixo de cerca de 5 µm começam a entrar fibras Aδ. É o número que o assistente e a explicação usam para dizer se a estimulação ainda é só tátil.`,
+      mat: `I<sub>th</sub>(D) é monótona decrescente em 1–16 µm (conferido na aba Verificação), então a inversão por bisseção em log D converge sempre: 26 iterações reduzem o intervalo ln 16 a cerca de 4·10⁻⁸. Abaixo do limiar de 16 µm devolve ∞; acima do de 1 µm devolve 1.`,
+      sim: `Liga a corrente escolhida às frações recrutadas, às cores do fascículo, à sensação prevista e ao registro de testes.`,
+      lim: `Supõe todas as fibras à mesma distância r do eletrodo; no fascículo real a distância varia e mistura calibres. Fora do domínio verificado (1–16 µm) o valor satura.`,
+      next: `Distribuição de distâncias dentro do fascículo (como no Monte Carlo) e inclusão das amielínicas pelo cabo contínuo, hoje só estimado em Variações.`, refs: ["rattay"] },
+    phi: { neuro: `Os calibres de cada classe se distribuem em torno de uma mediana. Desde Gasser e Erlanger (1927) se sabe que a forma do potencial composto reflete essa distribuição de calibres. ${tag("lit")}`,
+      clin: `A fração de uma classe que dispara é a parcela da distribuição acima de D*. É ela que separa "10 % do tato" de "0,4 % da dor" no mesmo estímulo.`,
+      mat: `Aproximação de Φ(z) por tangente hiperbólica: Φ ≈ ½[1 + tanh(√(2/π)·(z + 0,044715·z³))]. Erro absoluto máximo de 1,8·10⁻⁴ em z de −6 a 6, calculado contra a função erro. A fração é F = 1 − Φ((D* − μ)/σ), com σ = (p90 − p10)/2,563.`,
+      sim: `Converte D* em porcentagens por classe na explicação, no cartão do paciente e nos gráficos de recrutamento.`,
+      lim: `A distribuição normal é premissa: histogramas medidos costumam ser assimétricos ou bimodais. Por isso as frações extremas (cauda) são as menos confiáveis. ${tag("pre")}`,
+      next: `Histogramas morfométricos por nervo ou distribuição log-normal/mistura; no futuro, p(D) estimada por RM de difusão (AxCaliber; Assaf et al., 2008).`, refs: ["gasser27", "assaf"] },
+    predict: { neuro: `Cada nervo tem uma composição de classes (Aα, Aβ, Aγ, Aδ, B, C) com faixas de calibre próprias. A velocidade de condução das mielinizadas cresce aproximadamente em linha reta com o diâmetro (Hursh, 1939). ${tag("lit")}`,
+      clin: `Idade, altura, temperatura do membro e diabetes mudam calibre e número de fibras, e com eles a velocidade de condução e o limiar previstos: é por isso que o mesmo estímulo pode recrutar diferente em pacientes diferentes.`,
+      mat: `Quantis analíticos da normal (p10, mediana, p90 com z = ±1,2816) escalados pelos fatores do paciente e limitados à faixa da classe; VC = k·D nas mielinizadas. Determinístico e idêntico ao backend (teste de paridade).`,
+      sim: `Define p(D) do paciente: as frações recrutadas, o fascículo personalizado do nível 3 e a velocidade e a latência do traçado do axônio dependem daqui.`,
+      lim: `Composição dos nervos e magnitudes de vários fatores são premissas calibradas; os fatores se multiplicam sem interação entre si. ${tag("pre")}`,
+      next: `Dados morfométricos por nervo e, quando possível, calibres medidos in vivo (AxCaliber), substituindo as faixas genéricas.`, refs: ["hursh", "assaf"] },
+    factors: { neuro: `Cada fator do paciente vira um efeito explícito (escala de calibre, densidade de fibras, VC, razão g), com procedência e referência na tabela da aba Modelo.`,
+      clin: `Torna visível por que o simulador prevê diferenças entre pacientes, por exemplo menos fibras grandes no diabetes de longa duração ou VC menor em membro frio.`,
+      mat: `Funções multiplicativas simples (por década, por °C, por unidade de IMC, por ponto de HbA1c), aplicadas antes de predict.`,
+      sim: `Alimenta predict e o cartão do paciente; muda quando o paciente muda (o cache de limiares é limpo a cada alteração).`,
+      lim: `Efeitos independentes e lineares; vários coeficientes são premissas calibradas, não medidas diretas. ${tag("pre")}`,
+      next: `Coeficientes a partir de dados populacionais e modelos com interação entre fatores.`, refs: [] }
+  };
+  function ctxCard(key, open) {
+    const c = CTX[key]; if (!c) return "";
+    return `<details class="fnctx"${open ? " open" : ""}><summary>Contexto: neurofisiologia, clínica, matemática, papel na simulação, limitações e próximos passos</summary><div class="fnctx-g">${ASP.map(([k, ic, n]) => `<div class="fnctx-c fnctx-${k}"><h5><span>${ic}</span>${n}</h5><p>${c[k]}</p></div>`).join("")}</div>${c.refs.length ? refsOf(c.refs) : ""}</details>`;
+  }
   function codeTab() {
-    const fns = [["Núcleo nodal · AxonModel.h(D, r, o)", M().h], ["Limiar · AxonModel.Ith", M().Ith], ["Menor diâmetro recrutado · Dstar (interact.js)", g.AxonInteract && g.AxonInteract.Dstar], ["Normal acumulada · phi (interact.js)", g.AxonInteract && g.AxonInteract.phi], ["Preditor de calibres · AxonMorpho.predict", MO().predict], ["Fatores do paciente · AxonMorpho.factors", MO().factors]].filter(x => x[1]);
-    return `<div class="card"><p>Este é o código que roda agora no simulador (lido da própria função, não é cópia). O núcleo <span class="mono">h()</span> tem um gêmeo em Python no servidor (<span class="mono">backend/core</span>) com as mesmas equações e ordem de operações; um teste automático compara os dois. O preditor de calibres também tem paridade testada (<span class="mono">backend/tests/test_morphometry.py</span>).</p></div>
-      ${fns.map(([n, f]) => `<div class="card"><div class="ibar" style="position:static;padding:0 0 6px"><b>${esc(n)}</b><span class="sp"></span><button class="ib" data-copy="${esc(n)}" data-tip="Copiar o código">⧉</button></div><pre class="code">${hl(String(f))}</pre></div>`).join("")}`;
+    const fns = [["h", "Núcleo nodal · AxonModel.h(D, r, o)", M().h], ["Ith", "Limiar · AxonModel.Ith", M().Ith], ["Dstar", "Menor diâmetro recrutado · Dstar (interact.js)", g.AxonInteract && g.AxonInteract.Dstar], ["phi", "Normal acumulada · phi (interact.js)", g.AxonInteract && g.AxonInteract.phi], ["predict", "Preditor de calibres · AxonMorpho.predict", MO().predict], ["factors", "Fatores do paciente · AxonMorpho.factors", MO().factors]].filter(x => x[2]);
+    return `<div class="card"><p>Este é o código que roda agora no simulador (lido da própria função, não é cópia). O núcleo <span class="mono">h()</span> tem um gêmeo em Python no servidor (<span class="mono">backend/core</span>) com as mesmas equações e ordem de operações; um teste automático compara os dois. O preditor de calibres também tem paridade testada (<span class="mono">backend/tests/test_morphometry.py</span>).</p>
+      <div class="fnflow"><span>p(D) do paciente<small>factors → predict</small></span><b>+</b><span>campo Vₑ<small>fonte pontual</small></span><b>→</b><span>h(D, r)<small>núcleo nodal</small></span><b>→</b><span>I<sub>th</sub>(D)<small>V<sub>th</sub>/h</small></span><b>→</b><span>D*(I)<small>bisseção</small></span><b>→</b><span>Φ<small>fração por classe</small></span></div>
+      <p class="note">Cada função abaixo traz o contexto em seis partes. Para começar pelo básico, o <button class="linkbtn" data-open="poc">núcleo mínimo linha a linha</button> mostra as mesmas equações em 31 linhas comentadas, com o cálculo de cada linha animado; a <button class="linkbtn" data-open="history">linha do tempo</button> mostra de onde vem cada ideia.</p></div>
+      ${fns.map(([k, n, f], i) => `<div class="card"><div class="ibar" style="position:static;padding:0 0 6px"><b>${esc(n)}</b><span class="sp"></span><button class="ib" data-copy="${esc(n)}" data-tip="Copiar o código">⧉</button></div>${ctxCard(k, i === 0)}<pre class="code">${hl(String(f))}</pre></div>`).join("")}`;
   }
   const hl = src => esc(src).replace(/\b(const|let|var|function|return|for|if|else|while|new|of|in)\b/g, '<b class="kw">$1</b>').replace(/(\/\/[^\n]*)/g, '<i class="cm">$1</i>').replace(/\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b/g, '<span class="nu">$1</span>');
   function verifTab() {
@@ -143,7 +198,8 @@
     b.innerHTML = `<div class="seg mtabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${D1.tab === k ? "on" : ""}">${n}</button>`).join("")}</div><div class="anbody">${{ modelo: modelTab, calc: calcTab, codigo: codeTab, verif: verifTab }[D1.tab]()}</div>`;
     $$(".mtabs button", b).forEach(x => x.onclick = () => { D1.tab = x.dataset.t; mathWin(b); });
     if (D1.tab === "calc") { $$("[data-k]", b).forEach(i => i.oninput = () => { D1[i.dataset.k] = +i.value; i.nextElementSibling.textContent = fmt(+i.value, i.dataset.k === "r" ? 3 : 2) + " " + { D: "µm", r: "cm", pw: "µs", I: "mA" }[i.dataset.k]; clearTimeout(D1.t); D1.t = setTimeout(() => calcRun(b), 60); }); calcRun(b); }
-    if (D1.tab === "codigo") $$("[data-copy]", b).forEach(x => x.onclick = () => { const pre = x.closest(".card").querySelector("pre"); try { navigator.clipboard.writeText(pre.textContent); x.textContent = "✓"; } catch (e) {} });
+    if (D1.tab === "codigo") { $$("[data-copy]", b).forEach(x => x.onclick = () => { const pre = x.closest(".card").querySelector("pre"); try { navigator.clipboard.writeText(pre.textContent); x.textContent = "✓"; } catch (e) {} });
+      $$("[data-open]", b).forEach(x => x.onclick = () => A().openApp(x.dataset.open)); }
   }
   // ================================================================== 2. VARIAÇÃO DE POSSIBILIDADES
   const V2 = { tab: "fibras", sc: "tens_conv" };
@@ -252,12 +308,21 @@
     if (V2.tab === "sens") { $$("#snM button", b).forEach(x => x.onclick = () => { V2.met = x.dataset.m; varWin(b); }); requestAnimationFrame(() => sensRun(b)); }
     if (V2.tab === "sc") { $$("[data-sc]", b).forEach(x => x.onclick = () => { V2.sc = x.dataset.sc; varWin(b); }); requestAnimationFrame(() => scRun(b)); }
   }
+  const H3 = { tab: "tl" };
+  function histWin(b) {
+    const tabs = [["tl", "⏳ Linha do tempo"], ["doc", "📄 O estudo (Semana da Física)"]];
+    b.innerHTML = `<div class="seg mtabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${H3.tab === k ? "on" : ""}">${n}</button>`).join("")}</div><div class="anbody"><div class="card"><div class="histhost"></div></div></div>`;
+    const host = $(".histhost", b); if (g.AxonHistory) (H3.tab === "tl" ? g.AxonHistory.timeline : g.AxonHistory.docs)(host); else host.textContent = "Módulo de história indisponível.";
+    $$(".mtabs button", b).forEach(x => x.onclick = () => { H3.tab = x.dataset.t; histWin(b); });
+  }
   function boot() {
     const Ap = A(); if (!Ap || !Ap.registerApp || !M() || !MO()) return setTimeout(boot, 120);
     Ap.registerApp("mathdesc", { title: "mathdesc", w: 900, h: 780, render: mathWin, draw: b => { if (D1.tab === "calc" && $("#anPlot", b)) calcRun(b); } });
     Ap.registerApp("variation", { title: "variation", w: 980, h: 800, render: varWin, draw: b => { if (V2.tab === "sd") sdRun(b); if (V2.tab === "sc") scRun(b); } });
+    Ap.registerApp("poc", { title: "poc", w: 1080, h: 760, render: b => { b.innerHTML = `<div class="pocwin"></div>`; if (g.AxonPoC) g.AxonPoC.mount($(".pocwin", b), { link: `<button class="linkbtn" data-open2="mathdesc">Ver a análise completa do código →</button>` }); $$("[data-open2]", b).forEach(x => x.onclick = () => { D1.tab = "codigo"; A().openApp("mathdesc"); }); } });
+    Ap.registerApp("history", { title: "history", w: 960, h: 800, render: histWin });
     document.addEventListener("axon:patient", () => memo.clear());
   }
   boot();
-  g.AxonAnalysis = { LIT, hC, IthC, ithCfast, ith, dstar, open: (id, tab) => { if (id === "variation" && tab) V2.tab = tab; if (id === "mathdesc" && tab) D1.tab = tab; A().openApp(id); } };
+  g.AxonAnalysis = { LIT, hC, IthC, ithCfast, ith, dstar, open: (id, tab) => { if (id === "variation" && tab) V2.tab = tab; if (id === "mathdesc" && tab) D1.tab = tab; if (id === "history" && tab) H3.tab = tab; A().openApp(id); }, CTX };
 })(window);

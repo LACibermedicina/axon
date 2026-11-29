@@ -85,7 +85,7 @@
 
 <div class="wrap">
 <nav class="toc" aria-label="Índice">
-  <div class="grp">Começar</div><a href="#atlas">Atlas visual</a><a href="#carga">Carregamento e idiomas</a><a href="#v014">Análise, variações e histotripsia</a><a href="#v013">Mapa do atlas e referências</a><a href="#v012">Corpo, aparelho e níveis</a><a href="#v011">Pontos, gestos e diário</a><a href="#sobre">O que é o axon</a><a href="#acesso">Primeiros passos</a><a href="#tela">Anatomia da tela</a>
+  <div class="grp">Começar</div><a href="#atlas">Atlas visual</a><a href="#carga">Carregamento e idiomas</a><a href="#v015">Conceito, história e o estudo</a><a href="#v014">Análise, variações e histotripsia</a><a href="#v013">Mapa do atlas e referências</a><a href="#v012">Corpo, aparelho e níveis</a><a href="#v011">Pontos, gestos e diário</a><a href="#sobre">O que é o axon</a><a href="#acesso">Primeiros passos</a><a href="#tela">Anatomia da tela</a>
   <div class="grp">Navegar</div><a href="#escalas">Zoom semântico em 5 escalas</a><a href="#janelas">Janelas e Dock</a><a href="#paineis">Painéis laterais</a>
   <div class="grp">Simular</div><a href="#apps">Os 8 mini-apps</a><a href="#simulacao">Modo Simulação</a><a href="#modalidades">Modalidades</a><a href="#integrativa">Medicina integrativa</a><a href="#reflexos">Pontos reflexos e camadas</a><a href="#mesa">Mesa, imagens e plano</a><a href="#calibre">Calibre do axônio e grafo</a><a href="#portal">Portal, agenda e podcast</a><a href="#fluxos">Fluxos de trabalho</a>
   <div class="grp">Interpretar</div><a href="#procedencia">Etiquetas de procedência</a><a href="#seguranca">4 fronteiras de segurança</a><a href="#limites">O que os números autorizam</a>
@@ -352,6 +352,20 @@
     <li>No Modo Simulação, os pontos continuam visíveis como alvo: aplique o instrumento sobre eles para ver o recrutamento naquele local.</li>
   </ol>
   <div class="note warn">Os pontos são localizações de referência projetadas sobre um único corpo e servem para ensino. A correspondência com meridianos é a da tradição chinesa e não é mostrada como relação anatômica. Nada aqui indica onde ou como tratar um paciente.</div>
+</section>
+
+<section id="v015">
+  <h2>Prova de conceito, história e o estudo <span class="mono">v0.15</span></h2>
+  <h3>Prova de conceito (ícone "Conceito")</h3>
+  <p>Um cartão de estudo introdutório: o núcleo do preditor em 31 linhas de código comentadas. O código que aparece é o mesmo que roda no cartão. Clique numa linha (ou use ⏮ ⏭) para ver o papel dela e o cálculo correspondente animado: geometria das fibras, potencial no eixo, função de ativação, integração no tempo, limiar e lei de escala. Os resultados são idênticos ao núcleo do simulador (5,61 / 0,30 / 0,21 mA para 1 / 9 / 16 µm a 1 mm; razão Aδ/Aβ 3,21). O mesmo cartão abre a página inicial.</p>
+  <div data-axon-poc="../simulador.html"></div>
+  <h3>Análise do código, função por função</h3>
+  <p>Na janela Análise → &lt;/&gt; Código, cada função (núcleo nodal, limiar, D*, Φ, preditor de calibres e fatores do paciente) traz seis partes: neurofisiologia, relevância clínica, contexto matemático, importância na simulação, limitações e próximas versões, com as referências.</p>
+  <h3>História e documentação do estudo (ícone "História")</h3>
+  <p>A linha do tempo vai de Galvani (1791) ao axon, cada marco com a fonte. O fio "Classificação das fibras" mostra como o critério diâmetro ↔ velocidade foi construído: hipótese de Göthlin (1907), potencial composto (1924), picos ligados aos calibres (1927), grupos A, B e C (1930), reta de Hursh (1939), revisão de Gasser (1941), grupos I a IV de Lloyd (1943) e Nobel (1944).</p>
+  <div data-axon-history="timeline"></div>
+  <h3>O estudo apresentado na XIV Semana da Física</h3>
+  <div data-axon-history="docs"></div>
 </section>
 
 <section id="v014">
@@ -676,9 +690,11 @@
 
 </main>
 </div>
-<footer>axon v0.14.0-alpha · Manual do Usuário · ferramenta de pesquisa e ensino in silico — não é dispositivo médico · <a href="../#novidades">página do projeto</a> · <a href="manual-tecnico.html">manual técnico</a></footer>
+<footer>axon v0.15.0-alpha · Manual do Usuário · ferramenta de pesquisa e ensino in silico — não é dispositivo médico · <a href="../#novidades">página do projeto</a> · <a href="manual-tecnico.html">manual técnico</a></footer>
 <script src="doc.js"></script>
 <script src="../js/boot.js"></script>
 <script src="../js/autotrans.js"></script>
+<script src="../js/history.js"></script>
+<script src="../js/poc.js"></script>
 </body>
 </html>

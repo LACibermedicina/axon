@@ -272,12 +272,18 @@
     return c.set(0xe7b39c);
   }
   function b64(t) { const s2 = atob(t.trim()), u = new Uint8Array(s2.length); for (let i = 0; i < s2.length; i++) u[i] = s2.charCodeAt(i); return u.buffer; }
-  async function loadLayer(man, key) {
+  const LB = { skin: "Pele e dermátomos", skeleton: "Esqueleto (258 ossos e discos)", organs: "Órgãos e encéfalo (157)", vessels: "Vasos (56)", muscles: "Músculos (457)" };
+  // baixa a camada (com progresso na tela de carga, ou em silêncio quando já é segundo plano)
+  function fetchLayer(man, key, quiet) {
+    const info = man.layers[LAYER_FILES[key]]; if (!info) return Promise.resolve(null);
+    const B = g.AxonBoot, txt = /\.txt$/.test(info.file), hint = info.bytes ? (txt ? Math.ceil(info.bytes / 3) * 4 : info.bytes) : 0;
+    return (B && !quiet ? B.fetchProgress(info.file, "anat-" + key, LB[key] || key, txt ? "text" : "arrayBuffer", hint).then(v => txt ? b64(v) : v)
+      : fetch(info.file).then(r => { if (!r.ok) throw new Error(r.status); return txt ? r.text().then(b64) : r.arrayBuffer(); }));
+  }
+  async function loadLayer(man, key, pre, quiet) {
     const info = man.layers[LAYER_FILES[key]]; if (!info) return null;
-    const LB = { skin: "Pele e dermátomos", skeleton: "Esqueleto (258 ossos e discos)", organs: "Órgãos e encéfalo (157)", vessels: "Vasos (56)", muscles: "Músculos (457)" }, B = g.AxonBoot, txt = /\.txt$/.test(info.file), hint = info.bytes ? (txt ? Math.ceil(info.bytes / 3) * 4 : info.bytes) : 0;
-    const buf = B ? await B.fetchProgress(info.file, "anat-" + key, LB[key] || key, txt ? "text" : "arrayBuffer", hint).then(v => txt ? b64(v) : v)
-      : await fetch(info.file).then(r => { if (!r.ok) throw new Error(r.status); return txt ? r.text().then(b64) : r.arrayBuffer(); });
-    const ld = (frac, info2, done) => document.dispatchEvent(new CustomEvent("axon:load", { detail: { key: "anat-" + key, label: LB[key] || key, frac, info: info2, done } }));
+    const buf = await (pre || fetchLayer(man, key, quiet)); if (!buf) return null;
+    const ld = (frac, info2, done) => { if (!quiet) document.dispatchEvent(new CustomEvent("axon:load", { detail: { key: "anat-" + key, label: LB[key] || key, frac, info: info2, done } })); };
     ld(.95, "montando a malha…");
     const lo = man.lo, sp = man.span; let nv = 0, ni = 0; info.parts.forEach(p => { nv += p.nv; ni += p.ni; });
     const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), pid = new Float32Array(nv), derm = new Float32Array(nv), idx = new Uint32Array(ni);
@@ -321,7 +327,10 @@
     S.anat = man;
     say("Carregando anatomia BodyParts3D: pele e esqueleto…");
     try {
-      const skin = await loadLayer(man, "skin"), bone = await loadLayer(man, "skeleton");
+      // as quatro camadas da abertura descem em paralelo; a montagem segue a ordem (pele primeiro)
+      const F = { skin: fetchLayer(man, "skin"), skeleton: fetchLayer(man, "skeleton"), organs: fetchLayer(man, "organs"), vessels: fetchLayer(man, "vessels") };
+      Object.values(F).forEach(pr => pr.catch(() => {}));
+      const skin = await loadLayer(man, "skin", F.skin), bone = await loadLayer(man, "skeleton", F.skeleton);
       const clear = g2 => { while (g2.children.length) { const c = g2.children.pop(); c.geometry && c.geometry.dispose(); } };
       clear(L.skin); clear(L.skeleton); clear(L.organs); clear(L.nerves); clear(L.autonomic); clear(L.acupoints);
       L.skin.add(skin); L.skeleton.add(bone); S.skin = skin.material; S.skinMeshes = [skin]; S.anatMeshes = [skin, bone];
@@ -334,21 +343,24 @@
       ev({ key: "anat-nerves", done: true, info: `${man.nerves.length} trajetos · ${(man.reflex || []).length} pontos reflexos` });
       if (S.hotReg && S.hotReg.acupoint) { const h = S.hotReg.acupoint; h.m.visible = h.ring.visible = false; if (h.lb) h.lb.dataset.hidden = "1"; S.hot = S.hot.filter(x => x !== h.m); }
       say("Carregando órgãos e vasos…");
-      const org = await loadLayer(man, "organs"); L.organs.add(org); S.anatMeshes.push(org); S.meshByLayer = { skin, skeleton: bone, organs: org };
+      const org = await loadLayer(man, "organs", F.organs); L.organs.add(org); S.anatMeshes.push(org); S.meshByLayer = { skin, skeleton: bone, organs: org };
       if (!L.vessels) { L.vessels = new T.Group(); L.vessels.name = "vessels"; L.vessels.visible = false; G.add(L.vessels); }
-      const ves = await loadLayer(man, "vessels"); L.vessels.add(ves); S.anatMeshes.push(ves); S.meshByLayer.vessels = ves;
+      const ves = await loadLayer(man, "vessels", F.vessels); L.vessels.add(ves); S.anatMeshes.push(ves); S.meshByLayer.vessels = ves;
       if (!L.muscles) { L.muscles = new T.Group(); L.muscles.name = "muscles"; L.muscles.visible = false; G.add(L.muscles); }
       say(""); S.anatReady = true; if (S.rxSel) applyReflex(S.rxSel);
-      ensureMuscles();   // pré-carga completa: o app só libera a interação com tudo carregado
+      // músculos (o maior pacote) descem em segundo plano depois que a interação é liberada; quem precisa antes
+      // chama ensureMuscles() e espera "axon:muscles"
+      const bgMuscles = () => { if (!S.musclesLoaded) ensureMuscles(true); };
+      if (g.AxonBoot && g.AxonBoot.booting) document.addEventListener("axon:ready", () => setTimeout(bgMuscles, 400), { once: true }); else setTimeout(bgMuscles, 400);
       document.dispatchEvent(new CustomEvent("axon:anatomy", { detail: { parts: Object.values(man.layers).reduce((a, l) => a + l.parts.length, 0) } }));
     } catch (e) { console.warn("anatomia BodyParts3D indisponível:", e); say(""); ["anat-skin", "anat-skeleton", "anat-nerves", "anat-organs", "anat-vessels", "anat-muscles"].forEach(k => ev({ key: k, error: "indisponível" })); }
   }
   const nerveEnd = (man, name) => { const n = man.nerves.find(x => x.name === name); return n ? n.p[n.p.length - 1] : null; };
   const nerveAt = (man, name, t) => { const n = man.nerves.find(x => x.name === name); return n ? n.p[Math.min(n.p.length - 1, Math.round(t * (n.p.length - 1)))] : null; };
-  async function ensureMuscles() {
+  async function ensureMuscles(quiet) {
     if (!S.anat || S.musclesLoaded) return; S.musclesLoaded = true; const status = host.querySelector(".anat-status");
-    if (status && !g.AxonBoot) { status.textContent = "Carregando 457 músculos…"; status.hidden = false; }
-    try { const m = await loadLayer(S.anat, "muscles"); S.layers.muscles.add(m); S.anatMeshes.push(m); S.meshByLayer.muscles = m; S.musclesReady = true; if (S.rxSel) applyReflex(S.rxSel); else if (S.rxPending) { const sp = S.rxPending; S.rxPending = null; highlightSet(sp); } document.dispatchEvent(new CustomEvent("axon:muscles")); } catch (e) { S.musclesLoaded = false; document.dispatchEvent(new CustomEvent("axon:load", { detail: { key: "anat-muscles", label: "Músculos (457)", error: "indisponível" } })); }
+    if (status && (quiet || !g.AxonBoot)) { status.textContent = "Carregando 457 músculos em segundo plano…"; status.hidden = false; }
+    try { const m = await loadLayer(S.anat, "muscles", null, quiet); S.layers.muscles.add(m); S.anatMeshes.push(m); S.meshByLayer.muscles = m; S.musclesReady = true; if (S.rxSel) applyReflex(S.rxSel); else if (S.rxPending) { const sp = S.rxPending; S.rxPending = null; highlightSet(sp); } document.dispatchEvent(new CustomEvent("axon:muscles")); } catch (e) { S.musclesLoaded = false; document.dispatchEvent(new CustomEvent("axon:load", { detail: { key: "anat-muscles", label: "Músculos (457)", error: "indisponível" } })); }
     if (status) status.hidden = true;
   }
 
@@ -763,9 +775,12 @@
     new ResizeObserver(resize).observe(el); resize();
     setLevel(1, true); loop();
     const LVN = { 2: "Nível 2 · região e tecidos", 3: "Nível 3 · fascículo e fibras", 4: "Nível 4 · axônio e nós de Ranvier", 5: "Nível 5 · membrana e canais" };
-    [2, 3, 4, 5].forEach((l, i) => setTimeout(() => { try { ensure(l); S.groups["L" + l].visible = S.level === l; syncLabels();
-      document.dispatchEvent(new CustomEvent("axon:load", { detail: { key: "lvl" + l, label: LVN[l], done: true, info: "construído" } })); }
-      catch (e) { document.dispatchEvent(new CustomEvent("axon:load", { detail: { key: "lvl" + l, label: LVN[l], error: e.message } })); } }, 300 + i * 250)); // pré-construção
+    // pré-construção dos níveis 2–5 em tempo ocioso, depois que a interação é liberada (antes era na abertura);
+    // se o usuário descer de nível antes disso, ensure(l) constrói na hora
+    const idle = f => (g.requestIdleCallback ? g.requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 200));
+    const prebuild = () => [2, 3, 4, 5].reduce((pr, l) => pr.then(() => new Promise(res => idle(() => { try { if (!S.built || !S.built[l]) { ensure(l); S.groups["L" + l].visible = S.level === l; syncLabels(); } } catch (e) { console.warn("nível " + l + ":", e.message); } res(); }))), Promise.resolve());
+    if (g.AxonBoot && g.AxonBoot.booting) document.addEventListener("axon:ready", () => setTimeout(prebuild, 1500), { once: true }); else setTimeout(prebuild, 1500);
+    void LVN;
   }
   function pick(e) {
     const r = renderer.domElement.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);

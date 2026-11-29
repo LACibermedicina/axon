@@ -607,3 +607,13 @@ small.cit{display:block;color:#8fb3ad;font-size:10.5px;margin-top:3px}small.cit 
 .tr-bar .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#e4f6f2;opacity:.5}
 .tr-v{font:500 11px Inter,system-ui,sans-serif;color:#9fc7c0;text-align:right}
 .cx-k{font-weight:700;color:#bff3e6}
+
+/* v0.15 · contexto por função, fluxo do cálculo, janelas de prova de conceito e história */
+.fnflow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.fnflow span{background:rgba(62,230,197,.08);border:1px solid rgba(62,230,197,.3);border-radius:8px;padding:4px 8px;font-size:12.5px}
+.fnflow span small{display:block;font-size:10.5px;opacity:.7}.fnflow b{opacity:.6}
+.fnctx{border:1px solid var(--line,#29434a);border-radius:10px;margin:4px 0 8px;background:rgba(255,255,255,.02)}.fnctx>summary{cursor:pointer;padding:7px 10px;font-size:12.5px;font-weight:600}
+.fnctx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;padding:0 10px 8px}.fnctx-c{border:1px solid var(--line,#29434a);border-radius:8px;padding:7px 9px;border-top:3px solid #3ee6c5}
+.fnctx-c h5{margin:0 0 4px;font-size:12.5px;display:flex;gap:6px;align-items:center}.fnctx-c p{margin:0;font-size:12.5px;line-height:1.45}
+.fnctx-clin{border-top-color:#ff8a6b}.fnctx-mat{border-top-color:#8cc8ff}.fnctx-sim{border-top-color:#f2d27a}.fnctx-lim{border-top-color:#ff6b6b}.fnctx-next{border-top-color:#b89cff}
+.fnctx .refs{margin:0 10px 8px}.linkbtn{background:none;border:0;padding:0;color:#3ee6c5;text-decoration:underline;cursor:pointer;font:inherit}
+.pocwin{padding:4px}.histhost{color:inherit}

@@ -6,6 +6,9 @@ cd "$(dirname "$0")/.."
 . scripts/lib-ports.sh
 SHA="${1:-manual}"; SOURCE="${2:-manual}"
 V="$(cat VERSION)"; STATUS=data/status; mkdir -p "$STATUS"
+# um deploy por vez: o CI (SSH) e o autoupdate.sh podem disparar juntos; o segundo espera o primeiro (até 10 min)
+exec 8>"$STATUS/.deploy.lock"
+flock -w 600 8 || { echo "[deploy] outro deploy em andamento há mais de 10 min; abortado sem alterar nada"; exit 1; }
 # volume do portal: o setup_vps.sh (root) cria com dono 10001; se faltar, cria gravável para o container
 [[ -d data/portal/media ]] || { mkdir -p data/portal/media && chmod 0777 data/portal data/portal/media; echo "[deploy] aviso: data/portal criado sem dono 10001 — rode scripts/setup_vps.sh como root"; }
 echo "[deploy] axon v$V · commit ${SHA} · origem ${SOURCE}"
@@ -18,7 +21,12 @@ fi
 PREV="$(cat "$STATUS/last_good" 2>/dev/null || true)"
 export GIT_SHA="$SHA" AXON_VERSION="$V"
 docker compose build --pull
-docker compose up -d --remove-orphans
+# o daemon pode estar terminando de remover o contêiner anterior: tenta de novo antes de desistir
+for try in 1 2 3; do
+  docker compose up -d --remove-orphans && break
+  [[ $try -eq 3 ]] && { echo "[deploy] compose up falhou 3 vezes"; break; }
+  echo "[deploy] compose up falhou (tentativa $try); nova tentativa em 10 s"; sleep 10
+done
 healthy=0
 for _ in $(seq 1 40); do
   if curl -fsS "http://127.0.0.1:$HP/api/health" 2>/dev/null | grep -q "\"version\":\"$V\""; then healthy=1; break; fi; sleep 3

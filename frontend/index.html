@@ -19,7 +19,7 @@
 <header class="top">
   <a class="logo" href="#inicio" aria-label="axon, início"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ff3d6"/><stop offset="1" stop-color="#0c9c80"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="17" fill="url(#lg)"/><path d="M12 36h8l4-12 6 22 5-16 4 6h13" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>axon</a>
   <nav class="menu" aria-label="Seções">
-    <a href="#novidades">Novidades</a><a href="#roadmap">Linha do tempo</a><a href="#agenda">Agenda</a><a href="#podcast">Podcast</a><a href="#galeria">Galeria</a><a href="#programa">Programa</a><a href="#apoio">Apoio</a>
+    <a href="#conceito">Conceito</a><a href="#estudo">O estudo</a><a href="#historia">História</a><a href="#novidades">Novidades</a><a href="#roadmap">Roadmap</a><a href="#agenda">Agenda</a><a href="#podcast">Podcast</a><a href="#galeria">Galeria</a><a href="#programa">Programa</a><a href="#apoio">Apoio</a>
   </nav>
   <span class="sp"></span>
   <a class="btn ghost sm" href="docs/manual-usuario.html">Documentação</a>
@@ -56,6 +56,24 @@
 <section class="band levels" aria-label="O simulador em ação">
   <div class="sec-head"><h2>O simulador em ação</h2><p>Capturas do app em execução. Cada cartão abre o simulador no mesmo ponto.</p></div>
   <div class="lvl-row" id="levels"></div>
+</section>
+
+<!-- ============================================================ prova de conceito (introdução didática) -->
+<section id="conceito" class="band tint">
+  <div class="sec-head"><h2>Prova de conceito: o modelo preditivo em poucas linhas</h2><p>Antes do simulador completo, o essencial: um núcleo mínimo, comentado linha por linha, que calcula por que o tato acende antes da dor. Mova a distância e a corrente; clique numa linha para ver o cálculo dela.</p></div>
+  <div data-axon-poc="simulador.html"></div>
+</section>
+
+<!-- ============================================================ documentação do estudo (Semana da Física) -->
+<section id="estudo" class="band">
+  <div class="sec-head"><h2>O estudo: por que não se desliga a dor com eletricidade</h2><p>Os pontos centrais do trabalho apresentado na XIV Semana da Física (Ibilce/UNESP), organizados por tema: o problema, a física, o método, os resultados do modelo, os limites e o que vem depois.</p></div>
+  <div data-axon-history="docs"></div>
+</section>
+
+<!-- ============================================================ linha do tempo histórica -->
+<section id="historia" class="band tint">
+  <div class="sec-head"><h2>Linha do tempo das pesquisas</h2><p>De Galvani ao axon: cada marco com a fonte. O fio verde mostra como o critério que liga o diâmetro da fibra à velocidade de condução foi construído entre 1907 e 1944.</p></div>
+  <div data-axon-history="timeline"></div>
 </section>
 
 <!-- ============================================================ novidades -->
@@ -169,6 +187,8 @@
 <script src="js/programa.js"></script>
 <script src="js/landing3d.js"></script>
 <script src="js/portal.js"></script>
+<script src="js/history.js"></script>
+<script src="js/poc.js"></script>
 <script src="js/boot.js"></script>
 <script src="js/device.js"></script>
 <script src="js/autotrans.js"></script>

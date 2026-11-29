@@ -1,8 +1,30 @@
 {
- "version": "0.14.0-alpha",
- "sha": "92f8a11",
- "built_at": "2026-11-29T20:59:09Z",
+ "version": "0.15.0-alpha",
+ "sha": "dev",
+ "built_at": "2026-11-29T21:24:30Z",
  "releases": [
+  {
+   "version": "0.15.0-alpha",
+   "date": "2026-11-29",
+   "summary": "Prova de conceito interativa, análise do código função por função, linha do tempo histórica conferida, documentação do estudo na página inicial e carregamento cerca de três vezes mais rápido.",
+   "sections": {
+    "Adicionado": [
+     "Prova de conceito (poc.js, ícone \"Conceito\" e seção da página inicial): - O núcleo do preditor em 31 linhas comentadas. O código exibido é o que roda (lido da própria função, sem eval). - Clique numa linha, ou use os botões, para ver o papel dela e o cálculo animado: geometria em escala, potencial nos nós, função de ativação, integração no tempo, limiar e lei de escala. - Distância e corrente ajustáveis. - Resultados idênticos ao núcleo do simulador: 0,296 mA (9 µm) e 0,948 mA (3 µm) a 1 mm, razão 3,21, expoente 1,13. [RESULTADO DE MODELO]",
+     "Análise do código, função por função: - Na aba Código, cada função (núcleo nodal, limiar, D*, Φ, preditor de calibres e fatores) traz neurofisiologia, relevância clínica, contexto matemático, importância na simulação, limitações e próximas versões, com referências. - Mapa do fluxo do cálculo no topo da aba. - O erro da aproximação de Φ (1,8·10⁻⁴) foi calculado contra a função erro.",
+     "Linha do tempo histórica (history.js, ícone \"História\", página inicial e manuais): - 31 marcos de Galvani (1791) ao axon, cada um com a fonte. - O fio da classificação das fibras foi conferido nas fontes primárias, na nota de Manzano et al. (2008) e no Nobel de 1944: hipótese de Göthlin (1907), osciloscópio de raios catódicos (1922), potencial composto (1924), picos e calibres (1927), grupos A, B e C (1930), reta de Hursh (1939), revisão de Gasser (1941), grupos I a IV de Lloyd (1943) e Nobel (1944). - DOI e PMID aparecem só quando conferidos.",
+     "Documentação do estudo da XIV Semana da Física, organizada por tema na página inicial, na janela História e no Manual do Usuário: - pergunta, problema, física, método e parâmetros, resultados do modelo; - ultrassom, quatro fronteiras de segurança, estado da arte, limitações e escada de evidência; - próximos passos e conclusão; - tabela de fibras e glossário."
+    ],
+    "Alterado": [
+     "Carregamento (medido no Chrome com rede limitada, até a interação liberada): - 22,0 s → 7,4 s a 30 Mbit/s e 30,3 s → 12,1 s a 10 Mbit/s. - Dados até a liberação: 23,2 MB → 7,4 MB.",
+     "Como foi obtido: - nginx com gzip (JS, CSS, JSON, SVG) e gzip_static para as malhas anatômicas, pré-comprimidas no Dockerfile (21 MB → 9,6 MB). - Cache de 1 dia para /anatomy/ e de 7 dias para /vendor/. - Pele, esqueleto, órgãos e vasos descem em paralelo. - Os 457 músculos carregam em segundo plano depois da liberação; quem precisa deles antes espera por eles. - Os níveis 2–5 são construídos em tempo ocioso, ou na hora se o usuário descer de nível antes.",
+     "Barra de progresso: usa o tamanho descomprimido quando o servidor envia gzip."
+    ],
+    "Corrigido": [
+     "CI: o passo \"Shell scripts e Compose\" falhava desde 26/11. O Compose v5 exige o arquivo .env declarado em env_file, e o checkout do CI não o tem. Os testes passavam; agora o CI cria um .env vazio só para essa checagem. As actions foram atualizadas para Node 24.",
+     "Deploy: o deploy por SSH e o autoupdate da VPS podiam rodar docker compose up ao mesmo tempo (\"removal of container … is already in progress\"). Agora o deploy.sh usa uma trava exclusiva e repete o up até 3 vezes."
+    ]
+   }
+  },
   {
    "version": "0.14.0-alpha",
    "date": "2026-11-24",
