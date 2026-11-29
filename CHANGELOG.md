@@ -2,6 +2,17 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.15.1-alpha] — 2026-11-29
+
+Correção do deploy na VPS.
+
+### Corrigido
+- **Deploy recusado com "HTTP_PORT ocupada por outro serviço":**
+  - Depois de um deploy interrompido, os contêineres do axon podiam ficar parados ou em remoção, ainda segurando a porta.
+  - A checagem só reconhecia como do axon a porta de um contêiner em execução, ou uma porta que respondesse ao `/api/health`, e recusava o deploy.
+  - Agora também reconhece a porta configurada em contêineres do axon em qualquer estado (`docker inspect`).
+  - Portas de outros serviços continuam protegidas.
+
 ## [0.15.0-alpha] — 2026-11-29
 
 Prova de conceito interativa, análise do código função por função, linha do tempo histórica conferida, documentação do estudo na página inicial e carregamento cerca de três vezes mais rápido.

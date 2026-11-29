@@ -1,8 +1,18 @@
 {
- "version": "0.15.0-alpha",
- "sha": "83de905",
- "built_at": "2026-11-29T21:25:52Z",
+ "version": "0.15.1-alpha",
+ "sha": "dev",
+ "built_at": "2026-11-29T21:29:22Z",
  "releases": [
+  {
+   "version": "0.15.1-alpha",
+   "date": "2026-11-29",
+   "summary": "Correção do deploy na VPS.",
+   "sections": {
+    "Corrigido": [
+     "Deploy recusado com \"HTTP_PORT ocupada por outro serviço\": - Depois de um deploy interrompido, os contêineres do axon podiam ficar parados ou em remoção, ainda segurando a porta. - A checagem só reconhecia como do axon a porta de um contêiner em execução, ou uma porta que respondesse ao /api/health, e recusava o deploy. - Agora também reconhece a porta configurada em contêineres do axon em qualquer estado (docker inspect). - Portas de outros serviços continuam protegidas."
+    ]
+   }
+  },
   {
    "version": "0.15.0-alpha",
    "date": "2026-11-29",

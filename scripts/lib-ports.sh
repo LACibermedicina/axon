@@ -72,8 +72,14 @@ env_set() {
 # Portas publicadas pelos containers do próprio axon (válidas num redeploy)
 own_ports() {
   command -v docker >/dev/null 2>&1 || return 0
-  docker ps --filter label=com.docker.compose.project=axon --format '{{.Ports}}' 2>/dev/null \
-    | { grep -oE ':[0-9]+->' || true; } | tr -d ':->' | sort -un
+  {
+    docker ps --filter label=com.docker.compose.project=axon --format '{{.Ports}}' 2>/dev/null \
+      | { grep -oE ':[0-9]+->' || true; } | tr -d ':->'
+    # contêineres do axon parados, mortos ou em remoção ainda podem segurar a porta (docker-proxy):
+    # a porta configurada neles também é do axon
+    docker ps -aq --filter label=com.docker.compose.project=axon 2>/dev/null | xargs -r docker inspect \
+      -f '{{range $p, $b := .HostConfig.PortBindings}}{{range $b}}{{.HostPort}} {{end}}{{end}}' 2>/dev/null | tr ' ' '\n'
+  } | { grep -E '^[0-9]+$' || true; } | sort -un
 }
 
 # A porta pertence ao axon se o /api/health dela responde como "axon"
