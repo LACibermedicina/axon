@@ -22,7 +22,7 @@
     <div>
       <h1>Duas funções puras, um domínio verificado, uma semente fixa.</h1>
       <p>Referência de arquitetura, API, núcleo científico, frontend 3D, infraestrutura e processo de desenvolvimento do <b>axon</b> — para quem vai implantar, manter, auditar ou estender.</p>
-      <div class="meta">v0.16.0-alpha · Python 3.11 · FastAPI · NumPy/SciPy · Three.js r128 · Docker Compose · GitHub Actions</div>
+      <div class="meta">v0.16.1-alpha · Python 3.11 · FastAPI · NumPy/SciPy · Three.js r128 · Docker Compose · GitHub Actions</div>
     </div>
     <figure>
       <svg viewBox="0 0 700 380" role="img" aria-label="Arquitetura em camadas do axon">
@@ -45,9 +45,9 @@
 
 <div class="wrap">
 <nav class="toc" aria-label="Índice">
-  <div class="grp">Arquitetura</div><a href="#atlas">Atlas visual</a><a href="#principios">Princípios</a><a href="#contexto">Contexto e containers</a><a href="#repo">Estrutura do repositório</a>
-  <div class="grp">Ciência</div><a href="#nucleo">Núcleo nodal</a><a href="#verificacao">Verificação</a><a href="#modulos">Módulos científicos</a>
-  <div class="grp">Interfaces</div><a href="#v016">Contexto v0.16</a><a href="#v015">Módulos v0.15</a><a href="#v014">Módulos v0.14</a><a href="#v013">Atlas v0.13</a><a href="#v012">Módulos v0.12</a><a href="#api">API REST</a><a href="#frontend">Frontend 3D</a><a href="#ia">IA contextual</a><a href="#anatomia">Anatomia real (BodyParts3D)</a><a href="#reflexos">Pontos reflexos</a><a href="#v011">Módulos v0.11</a><a href="#v09">Morfometria e grafo v0.9</a><a href="#v08">Módulos v0.8</a><a href="#portalapi">Portal e painel</a><a href="#simulacao">Modo Simulação</a><a href="#casos">Casos clínicos (JSON)</a>
+  <div class="grp">Arquitetura</div><a href="#principios">Princípios</a><a href="#contexto">Contexto e containers</a><a href="#repo">Estrutura do repositório</a><a href="#mapa">Mapa de módulos</a>
+  <div class="grp">Ciência</div><a href="#nucleo">Núcleo nodal</a><a href="#verificacao">Verificação</a><a href="#modulos">Módulos científicos</a><a href="#morpho">Preditor morfométrico e grafo</a><a href="#analise">Análise, variações e histotripsia</a><a href="#conceito">Prova de conceito e linha do tempo</a>
+  <div class="grp">Interfaces</div><a href="#api">API REST</a><a href="#frontend">Frontend 3D</a><a href="#boot">Carregamento</a><a href="#anatomia">Anatomia BodyParts3D</a><a href="#corpo">Corpo do paciente e níveis</a><a href="#atlasdados">Atlas e referências</a><a href="#interacao">Interação, testes e diário</a><a href="#mesa">Mesa, dissecção e plano</a><a href="#simulacao">Modo Simulação</a><a href="#casos">Casos clínicos (JSON)</a><a href="#perfil">Contexto do usuário</a><a href="#ia">IA contextual</a><a href="#portal">Portal e feeds</a><a href="#atlas">Atlas visual (figuras)</a>
   <div class="grp">Operação</div><a href="#infra">Implantação na VPS</a><a href="#cicd">CI/CD e SERVIDOR_ENV</a><a href="#entrega">Entrega contínua e versões</a><a href="#seguranca">Segurança e LGPD</a><a href="#testes">Testes</a>
   <div class="grp">Processo</div><a href="#contrib">Contribuição</a><a href="#adr">Decisões (ADR)</a><a href="#roadmap">Roadmap</a><a href="#problemas">Solução de problemas</a>
 </nav>
@@ -62,7 +62,6 @@
     <div class="card"><h4>Funciona offline</h4><p>O frontend tem um port numericamente idêntico do núcleo: o desktop roda de um pen drive, sem rede (Decisão 6 do livro). A API acrescenta IA e salas.</p></div>
   </div>
 </section>
-
 <section id="contexto">
   <h2>Contexto e containers</h2>
   <figure class="board">
@@ -87,7 +86,6 @@
   </figure>
   <figcaption><b>Prancha T1.</b> Containers e implantação. Linha tracejada = perfil opcional do Compose. Redes: <code>edge</code> (web), <code>internal</code> (sem saída), <code>egress</code> (api → IA).</figcaption>
 </section>
-
 <section id="repo">
   <h2>Estrutura do repositório</h2>
   <p><b>Página inicial (v0.5):</b> <code>frontend/index.html</code> apresenta o programa de pesquisa; o app passou a <code>frontend/simulador.html</code> (mesma pasta, mesmos caminhos relativos; <code>/simulador</code> e <code>/app</code> redirecionam). O diorama é <code>js/landing3d.js</code> (Three.js r128, voxels com bisel arredondado em <code>InstancedMesh</code> por material, sombras PCF suaves, ACES, PMREM de gradiente, deslocamento de quadro por seção via <code>setViewOffset</code>). Os limiares das fibras seguem <code>I ∝ D<sup>−1,1266</sup></code>, normalizados para que a razão das medianas Aδ/Aβ seja 3,21. O conteúdo do programa vem de <code>research/conteudo-programa.json</code> → <code>scripts/build_programa.py</code> → <code>js/programa.js</code>; as pranchas são desenhadas por <code>research/figuras/gerar.py</code> e copiadas para <code>frontend/img/programa/</code>.</p>
@@ -99,19 +97,70 @@
 │   │   ├── safety.py              # Shannon, Pennes 0D/CEM43, MI, crônica
 │   │   ├── stochastic.py          # k_BT, ressonância estocástica
 │   │   ├── integrative.py         # EA, taVNS (ABVN), acupressão
+│   │   ├── morphometry.py         # preditor morfométrico (paridade com morpho.js)
 │   │   └── anatomy.py             # variações anatômicas (regras, LGPD)
 │   ├── app/main.py · app/ai.py    # API e IA contextual com failover
-│   ├── tests/                     # 28 testes + API (TestClient)
+│   ├── tests/                     # 47 testes: núcleo, módulos, morfometria, API, portal, diário
 │   └── Dockerfile · requirements*.txt
 ├── frontend/                      # desktop 3D (HTML/CSS/JS, Three.js r128)
-│   ├── index.html · css/axon.css · nginx.conf · Dockerfile
+│   ├── index.html · simulador.html · css/ · anatomy/ · vendor/ · nginx.conf · Dockerfile
 │   ├── release.json               # versão no ar + changelog (gerado por scripts/release.py)
-│   └── js/ model.js stage3d.js textures.js app.js charts.js i18n.js data.js icons.js reference.js release.js
+│   └── js/                         # 44 módulos — ver Mapa de módulos
 ├── realtime/                      # sinalização WebRTC (Node + ws)
 ├── infra/traefik/ · infra/host-proxy/
-├── scripts/ setup_vps.sh deploy.sh autoupdate.sh release.py merge-env.sh ci-sync-ai-env.sh lib-ports.sh build_*.py
+├── scripts/ setup_vps.sh deploy.sh autoupdate.sh lib-ports.sh merge-env.sh ci-sync-ai-env.sh release.py build_*.py doc_capture/
 ├── docs/ manual-usuario.html manual-tecnico.html · site/index.html
 ├── docker-compose.yml · .env.example · VERSION · CHANGELOG.md</code></pre>
+</section>
+<section id="mapa">
+  <h2>Mapa de módulos do frontend</h2>
+  <p>Os 44 arquivos de <span class="mono">frontend/js/</span>, carregados sem bundler em ordem fixa (<span class="mono">simulador.html</span>). Cada módulo expõe um global <span class="mono">Axon*</span>; a comunicação entre módulos é por esses globais e por eventos no <span class="mono">document</span> (<span class="mono">axon:ready</span>, <span class="mono">axon:scale</span>, <span class="mono">axon:select</span>, <span class="mono">axon:interact</span>, <span class="mono">axon:patient</span>, <span class="mono">axon:muscles</span>, <span class="mono">axon:context</span>…).</p>
+  <div class="scroll"><table class="stack"><tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
+    <tr><td class="mono">js/acudata.js</td><td class="mono">AxonAcuData</td><td>361 acupontos + extras (especificação de posicionamento em DSL), segurança, YNSA, linhas MS1–MS14, aurículo GB/T 13734-2008.</td></tr>
+    <tr><td class="mono">js/acupoints.js</td><td class="mono">AxonAcu</td><td>Marcos ósseos da malha, grade espacial de vértices, projeção por raio até a pele, arco sagital (GV20 ≈ Cz), correlação (dermátomo, nervo por distância a segmentos, músculo, osso), InstancedMesh e linhas.</td></tr>
+    <tr><td class="mono">js/acuref.js</td><td class="mono">AxonAcuRef</td><td>Fontes (<span class="mono">SRC</span>), evidência conferida (<span class="mono">EV</span>, com PMID e DOI), ligação ponto × indicação (<span class="mono">EVID</span>), evidência por condição (<span class="mono">COND</span>), tabelas de categorias clássicas e <span class="mono">info(id, p)</span>, <span class="mono">search(q)</span>, <span class="mono">pressNote(id)</span>.</td></tr>
+    <tr><td class="mono">js/admin.js</td><td class="mono">—</td><td>Painel da coordenação (assistente de IA com propostas revisáveis, conteúdo, mídia, podcast, boletim).</td></tr>
+    <tr><td class="mono">js/analysis.js</td><td class="mono">AxonAnalysis · AxonAnalysis.CTX</td><td>Janelas <span class="mono">mathdesc</span> e <span class="mono">variation</span>; <span class="mono">hC</span>/<span class="mono">IthC</span> (cabo contínuo passivo das amielínicas: segmentos de 50 µm, 201 segmentos, cm 1 µF/cm², gl 0,3 mS/cm²); <span class="mono">ithCfast</span> (grade de 7 diâmetros em log-log); <span class="mono">dstar</span> genérico; gráficos em canvas. · Contexto em seis partes por função da aba Código; janelas <span class="mono">poc</span> e <span class="mono">history</span>.</td></tr>
+    <tr><td class="mono">js/app.js</td><td class="mono">AxonApp</td><td>Painel de propriedades: <span class="mono">dockWin</span>, <span class="mono">maxWin</span>, <span class="mono">DOCK</span> (preferência em <span class="mono">axon.dock.v1</span>).</td></tr>
+    <tr><td class="mono">js/atlasui.js</td><td class="mono">AxonAtlas</td><td>Janela do atlas. · Aba Mapa: <span class="mono">bodyImage(v)</span> renderiza a malha da pele deformada com câmera ortográfica num WebGLRenderer próprio, em cache por versão do paciente e vista; <span class="mono">drawMap</span> projeta os pontos com a mesma função da vista; ficha com <span class="mono">refBlock</span>.</td></tr>
+    <tr><td class="mono">js/autotrans.js</td><td class="mono">AxonAutoTrans</td><td>Tradução da tela inteira por IA ao clicar numa bandeira; também no portal e nos manuais.</td></tr>
+    <tr><td class="mono">js/axongraph.js</td><td class="mono">AxonGraph</td><td>Grafo 3D de correlações do foco até órgãos e sistemas.</td></tr>
+    <tr><td class="mono">js/book.js</td><td class="mono">AxonBook</td><td>Livro teórico que segue eventos <span class="mono">axon:interact</span>, <span class="mono">axon:instr</span>, <span class="mono">axon:acupoint</span>, <span class="mono">axon:case</span>.</td></tr>
+    <tr><td class="mono">js/boot.js</td><td class="mono">AxonBoot</td><td>Tela de carga com porcentagem: <span class="mono">start</span>, <span class="mono">task</span>, <span class="mono">fetchProgress</span>; eventos <span class="mono">axon:ready</span> e <span class="mono">axon:taskdone</span>.</td></tr>
+    <tr><td class="mono">js/bot3d.js</td><td class="mono">AxonBot3D</td><td>Axon Bot como personagem 3D arrastável.</td></tr>
+    <tr><td class="mono">js/cases.js</td><td class="mono">AxonCases</td><td>Casos clínicos fictícios (axon-case/1) e validação da importação.</td></tr>
+    <tr><td class="mono">js/charts.js</td><td class="mono">AxonCharts</td><td>Gráficos quantitativos em Canvas 2D, sem dependências.</td></tr>
+    <tr><td class="mono">js/context.js</td><td class="mono">AxonContext</td><td>Tipo da estrutura selecionada, região do corpo e variantes dos níveis 2–5; minimapa e trilha.</td></tr>
+    <tr><td class="mono">js/data.js</td><td class="mono">AxonData</td><td>Modalidades (<span class="mono">MODS</span>), fibras, regiões, mecanismos, protocolo e referências, com etiqueta de procedência.</td></tr>
+    <tr><td class="mono">js/device.js</td><td class="mono">AxonDevice</td><td>Detecção de celular, tablet ou desktop (ponteiro, hover, toque, tela, navegador) e barra inferior do celular.</td></tr>
+    <tr><td class="mono">js/dissect.js</td><td class="mono">AxonDissect</td><td>Profundidade, opacidade, plano de corte (<span class="mono">renderer.clippingPlanes</span>), cortes TC/RM com tampa por stencil, RX por projeção aditiva, sEMG, paciente (deformação da malha), <span class="mono">fromPrompt</span>. · Deformação do corpo pelo paciente: <span class="mono">makeWarp</span> (estatura, arcabouço feminino, mamas, recolhimento genital, tecido adiposo, caquexia, parede abdominal), <span class="mono">uterus</span>, <span class="mono">femaleOrgans</span>, <span class="mono">trunkZone</span>, <span class="mono">warpPoint</span>.</td></tr>
+    <tr><td class="mono">js/histo.js</td><td class="mono">AxonHisto</td><td><span class="mono">focal(p, tecido)</span>: pressão in situ p·10^(−α f d / 20), com α = 0,5 dB/cm/MHz; P<sub>cav</sub> = ½[1 + erf((p − p<sub>t</sub>)/(σ√2))], com p<sub>t</sub> = 28 MPa e σ = 1,2 MPa; zona focal com largura λ·F# e comprimento 7·λ·F#²; lesão onde p &gt; p<sub>t</sub>; MI = p/√f. <span class="mono">onNerve</span>: sobreposição da lesão com o nervo.</td></tr>
+    <tr><td class="mono">js/history.js</td><td class="mono">AxonHistory</td><td>Marcos com fonte (DOI/PMID só quando conferidos), tabela de fibras, documentação do estudo e glossário; estilos próprios (<span class="mono">.axh-*</span>) para fundos claros e escuros; montagem automática em <span class="mono">[data-axon-history="timeline|docs"]</span>.</td></tr>
+    <tr><td class="mono">js/i18n.js</td><td class="mono">AxonI18n</td><td>Dicionários estáticos dos rótulos fixos (pt, en, es, zh, hi).</td></tr>
+    <tr><td class="mono">js/icons.js</td><td class="mono">AxonIcons</td><td>Ícones volumétricos em SVG (ids únicos por uso).</td></tr>
+    <tr><td class="mono">js/interact.js</td><td class="mono">AxonInteract</td><td>Máquina de gestos no canvas (captura), <span class="mono">evaluate()</span> (D* por bissecção, fração recrutada por classe), explicação, lupa, sessão de testes.</td></tr>
+    <tr><td class="mono">js/landing3d.js</td><td class="mono">—</td><td>Diorama voxel da página inicial.</td></tr>
+    <tr><td class="mono">js/maps.js</td><td class="mono">AxonMaps</td><td>Acupuntura/EA, YNSA, aurículo (GB/T 13734-2008) e referências.</td></tr>
+    <tr><td class="mono">js/model.js</td><td class="mono">AxonModel</td><td><span class="mono">h(D, r, o)</span> aceita <span class="mono">o.gr</span>, <span class="mono">o.lk</span>, <span class="mono">o.cm</span>, <span class="mono">o.gl</span>; <span class="mono">Ith</span> aceita <span class="mono">o.vth</span>. Os valores padrão preservam a paridade com o Python.</td></tr>
+    <tr><td class="mono">js/morpho.js</td><td class="mono">AxonMorpho</td><td>Preditor morfométrico de calibres por classe e nervo (paridade com <span class="mono">backend/core/morphometry.py</span>).</td></tr>
+    <tr><td class="mono">js/notes.js</td><td class="mono">AxonNotes</td><td>Post-its (localStorage), descrição de parâmetros, clique triplo, capturas, manuscrito, impressão em PDF, publicação.</td></tr>
+    <tr><td class="mono">js/physio.js</td><td class="mono">AxonPhysio</td><td>Rede de fenômenos secundários e desfecho por Monte Carlo (pesos HIPÓTESE).</td></tr>
+    <tr><td class="mono">js/planner.js</td><td class="mono">AxonPlanner</td><td>Catálogo de técnicas, pontuação ponderada, <span class="mono">AxonPhysio.outcome</span> por sessão, métricas e gráficos interativos.</td></tr>
+    <tr><td class="mono">js/poc.js</td><td class="mono">AxonPoC</td><td>Núcleo mínimo <span class="mono">minimal()</span> (31 linhas) exibido por <span class="mono">Function.toString</span>, sem <span class="mono">eval</span> (compatível com a CSP sem <span class="mono">unsafe-eval</span>). Anotação por linha em <span class="mono">notes</span>; montagem automática em <span class="mono">[data-axon-poc]</span>. Paridade com <span class="mono">AxonModel.Ith</span> exibida quando o núcleo está carregado.</td></tr>
+    <tr><td class="mono">js/portal.js</td><td class="mono">—</td><td>Página inicial: notícias, linha do tempo, agenda, podcast, galeria, programa, boletim e apoio.</td></tr>
+    <tr><td class="mono">js/profile.js</td><td class="mono">AxonProfile</td><td>Contexto do usuário (profissão × procedimento): escolha em dois passos, filtro da interface, painel Seu contexto.</td></tr>
+    <tr><td class="mono">js/programa.js</td><td class="mono">AXON_PROGRAMA</td><td>Conteúdo do programa de pesquisa, gerado por <span class="mono">scripts/build_programa.py</span>. Não editar.</td></tr>
+    <tr><td class="mono">js/reference.js</td><td class="mono">AXON_REFERENCE</td><td>Resultados canônicos gerados por <span class="mono">run_reference()</span> (semente 42). Não editar.</td></tr>
+    <tr><td class="mono">js/reflexui.js</td><td class="mono">AxonReflexUI</td><td>Janela Pontos reflexos: cores por família, associações em camadas, visibilidade.</td></tr>
+    <tr><td class="mono">js/relations.js</td><td class="mono">AxonRelations</td><td>Tabela músculo → nervo → raízes, modo de relação e mapa do SNC.</td></tr>
+    <tr><td class="mono">js/release.js</td><td class="mono">AXON_RELEASE</td><td>Versão no ar e registro de alterações, gerados por <span class="mono">scripts/release.py</span>. Não editar.</td></tr>
+    <tr><td class="mono">js/sim.js</td><td class="mono">AxonSim</td><td>Modo Simulação: caso, sessão, monitor, pontuação.</td></tr>
+    <tr><td class="mono">js/stage3d.js</td><td class="mono">AxonStage</td><td>Palco 3D com zoom semântico (níveis 1–5), materiais PBR, carga da anatomia (<span class="mono">fetchLayer</span>, <span class="mono">loadLayer</span>, <span class="mono">ensureMuscles</span>), pontos reflexos, instrumentos no corpo.</td></tr>
+    <tr><td class="mono">js/terminals.js</td><td class="mono">AxonTerminals</td><td>Topologia por região/grupo, PCA do músculo, ponto motor, placas na faixa central, fusos, órgãos tendinosos, receptores cutâneos.</td></tr>
+    <tr><td class="mono">js/textures.js</td><td class="mono">AxonTextures</td><td>Texturas procedurais dos tecidos (fbm e Worley com semente fixa), em cache.</td></tr>
+    <tr><td class="mono">js/ui011.js</td><td class="mono">AxonUI11</td><td>Barra agrupada, orelhas laterais, parâmetros básicos/avançados, demonstração do guia, bandeja 3D, cartão do paciente, rede fisiológica clicável, pergunta ao assistente.</td></tr>
+    <tr><td class="mono">js/workbench.js</td><td class="mono">AxonWorkbench</td><td>Ícones da barra, modo zen, trilhos das laterais, cartões destacáveis, tipos de exploração, instrumentos, guia.</td></tr>
+  </table></div>
 </section>
 
 <section id="nucleo">
@@ -162,12 +211,11 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
     <tr><td>Δt · N</td><td class="n">1 µs · 41</td><td><span class="tag t-der">DERIVADO</span> estabilidade e convergência</td></tr>
   </table></div>
 </section>
-
 <section id="verificacao">
   <h2>Verificação e regressão</h2>
   <p>A suíte reproduz os valores do livro com o mesmo gerador (NumPy PCG64, semente 42). Saída obtida nesta versão:</p>
   <div class="scroll"><table>
-    <tr><th>Grandeza</th><th>axon v0.2.0-alpha</th><th>Livro</th><th>Tolerância</th></tr>
+    <tr><th>Grandeza</th><th>axon (v0.16.1-alpha)</th><th>Livro</th><th>Tolerância</th></tr>
     <tr><td>Expoente α (1 mm)</td><td class="n">1,126553</td><td class="n">1,1266</td><td class="n">± 1e-4</td></tr>
     <tr><td>Razão Aδ(3)/Aβ(9) a 1 mm</td><td class="n">3,207684</td><td class="n">3,2077</td><td class="n">± 1e-4</td></tr>
     <tr><td>Razão a 0,5 / 1,5 mm</td><td class="n">2,1714 / 4,0687</td><td class="n">2,17 / 4,07</td><td class="n">2 casas</td></tr>
@@ -180,7 +228,6 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
   <div class="note"><b>Port JavaScript.</b> <code>frontend/js/model.js</code> repete as mesmas operações na mesma ordem: <code>Ith(3,.1)/Ith(9,.1)</code> = 3,207684442794423 em Python e em JS. O Monte Carlo do navegador usa mulberry32 e por isso é rotulado “ao vivo”; os valores canônicos vêm de <code>reference.js</code>, gerado por <code>run_reference()</code>.</div>
   <div class="note warn"><b>Verificado ≠ validado.</b> Pendências ASME V&amp;V 40: comparação com MRG em NEURON, confronto com dados experimentais independentes e propagação formal de incerteza — Fase 0.</div>
 </section>
-
 <section id="modulos">
   <h2>Módulos científicos</h2>
   <div class="scroll"><table class="stack">
@@ -191,6 +238,46 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
     <tr><td><code>anatomy</code></td><td><code>Profile.from_dict()</code> · <code>predict(profile)</code></td><td>r efetivo, fator de transmissão, Δ limiares; recusa fora do domínio · HIPÓTESE</td></tr>
   </table></div>
   <p>Regras do <code>anatomy.predict</code> (v0.1): r<sub>ef</sub> = r + tecido adiposo; transmissão = 1/(1 + 0,8·hipertrofia + 0,5·fibrose), que escala Vₑ e portanto não altera razões (§6.1); Lₙ × (1 + 4·desmielinização). São regras didáticas para o futuro microsserviço de IA preditiva, que deverá manter a mesma interface e etiquetas.</p>
+</section>
+<section id="morpho">
+  <h2>Preditor morfométrico e grafo de correlações</h2>
+
+  <p><span class="mono">js/morpho.js</span> (<span class="mono">AxonMorpho</span>) e <span class="mono">backend/core/morphometry.py</span> implementam o mesmo cálculo; <span class="mono">tests/test_morphometry.py</span> fixa a paridade com valores do navegador. Quantis analíticos (z = ±1,2816), sem amostragem.</p>
+  <div class="scroll"><table class="stack">
+    <tr><th>Grandeza</th><th>Equação</th><th>Procedência</th></tr>
+    <tr><td>Diâmetro D (classe c)</td><td class="mono">clamp((μ_c + σ_c·z)·s_idade·s_DM·s_altura, 0,6·lo, 1,05·hi)</td><td>faixas LITERATURA; μ, σ PREMISSA</td></tr>
+    <tr><td>Idade</td><td class="mono">s = 1 − 0,016·(idade−30)/10 (fibras grandes)</td><td>DERIVADO de −0,9 m/s/década</td></tr>
+    <tr><td>Altura</td><td class="mono">s = 1 − 0,02·(h−170)/10, só membro inferior</td><td>direção LITERATURA; magnitude PREMISSA</td></tr>
+    <tr><td>Axônio, mielina</td><td class="mono">d = g·D; g' = g + (0,85−g)·desmielinização</td><td>g LITERATURA (0,62–0,75)</td></tr>
+    <tr><td>Internodo</td><td class="mono">L = 100·D</td><td>PREMISSA (L ∝ D)</td></tr>
+    <tr><td>Velocidade</td><td class="mono">VC = k·D·(1 − 1,7·ΔT/50)·s_IMC·(1 − 0,6·desmielinização); k = 4,4 (α), 4,6 (II, III, γ, B)</td><td>LITERATURA + DERIVADO</td></tr>
+    <tr><td>Densidade</td><td class="mono">idade (−26 % até a 8ª década), &gt;60 anos fibras grandes −8 %/década, HbA1c −1 %/ponto, DM −1,5 %/ano</td><td>LITERATURA como proxy; PREMISSA</td></tr>
+    <tr><td>Latência motora</td><td class="mono">comprimento/VC_α + 0,8 ms</td><td>DERIVADO + PREMISSA</td></tr>
+  </table></div>
+  <p><span class="mono">AxonStage.rebuildFascicle()</span> refaz o nível 3 com <span class="mono">AxonMorpho.fascSpec()</span>. O trajeto do axônio segue a raiz modelada, o nervo modelado e termina no centróide do músculo (placa motora).</p>
+  <p><span class="mono">js/axongraph.js</span> (<span class="mono">AxonGraph</span>): <span class="mono">build(foco)</span> devolve nós (camadas 0–7) e arestas com nível 1–4, etiqueta e referências; renderer Three.js próprio da janela; segue <span class="mono">axon:reflex</span> e <span class="mono">axon:structure</span>.</p>
+  <p>API: <span class="mono">POST /api/morpho/predict</span> com <span class="mono">{"nerve": "Nervo sural", "patient": {"age": 70, "height": 190, "hba1c": 8.5}}</span>.</p>
+</section>
+
+<section id="analise">
+  <h2>Análise da predição, variações e histotripsia</h2>
+
+  <div class="scroll"><table class="stack"><tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
+    <tr><td class="mono">js/analysis.js</td><td class="mono">AxonAnalysis</td><td>Janelas <span class="mono">mathdesc</span> e <span class="mono">variation</span>; <span class="mono">hC</span>/<span class="mono">IthC</span> (cabo contínuo passivo das amielínicas: segmentos de 50 µm, 201 segmentos, cm 1 µF/cm², gl 0,3 mS/cm²); <span class="mono">ithCfast</span> (grade de 7 diâmetros em log-log); <span class="mono">dstar</span> genérico; gráficos em canvas.</td></tr>
+    <tr><td class="mono">js/histo.js</td><td class="mono">AxonHisto</td><td><span class="mono">focal(p, tecido)</span>: pressão in situ p·10^(−α f d / 20), com α = 0,5 dB/cm/MHz; P<sub>cav</sub> = ½[1 + erf((p − p<sub>t</sub>)/(σ√2))], com p<sub>t</sub> = 28 MPa e σ = 1,2 MPa; zona focal com largura λ·F# e comprimento 7·λ·F#²; lesão onde p &gt; p<sub>t</sub>; MI = p/√f. <span class="mono">onNerve</span>: sobreposição da lesão com o nervo.</td></tr>
+    <tr><td class="mono">js/model.js</td><td class="mono">AxonModel</td><td><span class="mono">h(D, r, o)</span> aceita <span class="mono">o.gr</span>, <span class="mono">o.lk</span>, <span class="mono">o.cm</span>, <span class="mono">o.gl</span>; <span class="mono">Ith</span> aceita <span class="mono">o.vth</span>. Os valores padrão preservam a paridade com o Python.</td></tr></table></div>
+  <p>Limitação documentada: no núcleo passivo, c<sub>m</sub>/g<sub>l</sub> ≈ 66 µs dá cronaxia abaixo de 20 µs para Aβ, enquanto a constante força-duração humana fica em 459–665 µs (Mogyoros 1996). Durações de pulso longas mudam pouco o limiar no núcleo.</p>
+</section>
+
+<section id="conceito">
+  <h2>Prova de conceito e linha do tempo</h2>
+
+  <div class="scroll"><table class="stack"><tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
+    <tr><td class="mono">js/poc.js</td><td class="mono">AxonPoC</td><td>Núcleo mínimo <span class="mono">minimal()</span> (31 linhas) exibido por <span class="mono">Function.toString</span>, sem <span class="mono">eval</span> (compatível com a CSP sem <span class="mono">unsafe-eval</span>). Anotação por linha em <span class="mono">notes</span>; montagem automática em <span class="mono">[data-axon-poc]</span>. Paridade com <span class="mono">AxonModel.Ith</span> exibida quando o núcleo está carregado.</td></tr>
+    <tr><td class="mono">js/history.js</td><td class="mono">AxonHistory</td><td>Marcos com fonte (DOI/PMID só quando conferidos), tabela de fibras, documentação do estudo e glossário; estilos próprios (<span class="mono">.axh-*</span>) para fundos claros e escuros; montagem automática em <span class="mono">[data-axon-history="timeline|docs"]</span>.</td></tr>
+    <tr><td class="mono">js/analysis.js</td><td class="mono">AxonAnalysis.CTX</td><td>Contexto em seis partes por função da aba Código; janelas <span class="mono">poc</span> e <span class="mono">history</span>.</td></tr></table></div>
+  <h3>Linha do tempo</h3>
+  <div data-axon-history="timeline"></div>
 </section>
 
 <section id="api">
@@ -214,8 +301,17 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
   -H 'content-type: application/json' -d '{"D_um": 9, "r_mm": 1}'
 # {"data":{"Ith_mA":0.2957,"D_um":9,"r_mm":1},"provenance":"RESULTADO DE MODELO",
 #  "version":"0.1.0-alpha","seed":42,"disclaimer":"Ferramenta de pesquisa…"}</code></pre>
+  <h3>Demais rotas</h3>
+  <div class="scroll"><table class="stack"><tr><th>Método</th><th>Rota</th><th>Uso</th></tr>
+    <tr><td>GET</td><td class="mono">/release</td><td>Registro completo de versões</td></tr>
+    <tr><td>POST</td><td class="mono">/morpho/predict</td><td>Preditor morfométrico (nervo + paciente anônimo)</td></tr>
+    <tr><td>POST</td><td class="mono">/ai/patient · /ai/plan</td><td>Texto → paciente e caso fictícios; fatos calculados → justificativa (a IA não gera números)</td></tr>
+    <tr><td>POST · GET · DELETE</td><td class="mono">/logbook · /logbook/{id} · /logbook/{id}/comments</td><td>Diário de bordo publicado (token de edição)</td></tr>
+    <tr><td>GET · POST</td><td class="mono">/portal/public · /portal/subscribe · /portal/support · /portal/unsubscribe</td><td>Portal público e inscrições</td></tr>
+    <tr><td>GET</td><td class="mono">/portal/feed.xml · /portal/podcast.xml · /portal/calendar.ics · /portal/media/{nome}</td><td>Feeds e mídia publicada</td></tr>
+    <tr><td>*</td><td class="mono">/portal/admin/…</td><td>Administração (Bearer ADMIN_TOKEN) — ver <a href="#portal">Portal</a></td></tr>
+  </table></div>
 </section>
-
 <section id="frontend">
   <h2>Frontend 3D</h2>
   <figure class="board">
@@ -250,31 +346,22 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
   <p>Estados: <code>aberta → em foco ⇄ minimizada → fechada</code>. Arraste pela barra de título (pointer capture), redimensionamento CSS com <code>ResizeObserver</code> que chama <code>draw()</code>, duplo clique fora de <code>.win/.dock/.side/.menubar</code> fecha a janela em foco. Em telas ≤ 900 px só uma janela fica aberta.</p>
   <h3>Realismo dos tecidos</h3>
   <p><code>textures.js</code> gera em canvas, com ruído fbm e Voronoi em grade (Worley, 9 distâncias por pixel), mapas de cor e normais para pele (poros e sulcos), derme, gordura (lóbulos e septos), músculo (perimísio e estriação), colágeno (bandas de Fontana), mielina (lamelas), osso, córtex e vasos — cerca de 1 s no total, sob demanda e em cache. O corte histológico do nervo é desenhado a partir da mesma amostra de fibras do Nível 3 (anel de mielina com razão g ≈ 0,7, feixes de Remak, perineuro em camadas, adipócitos e vasos do epineuro). Materiais <code>MeshPhysicalMaterial</code> com clearcoat, iluminação por ambiente (<code>PMREMGenerator</code>), <code>ACESFilmicToneMapping</code> e sombras PCF suaves. Nada é imagem de paciente; a anatomia é esquemática em proporções médias.</p>
-  <p><b>Biblioteca externa:</b> Three.js r128 via cdnjs. Para operação 100 % offline, coloque <code>three.min.js</code> em <code>frontend/vendor/</code> e troque a tag; <code>scripts/build_standalone.py</code> gera um HTML único.</p>
+  <p><b>Biblioteca externa:</b> Three.js r128 via cdnjs, com cópia local em <code>frontend/vendor/three.min.js</code> carregada automaticamente quando o CDN falha. <code>scripts/build_artifacts.py</code> gera versões em HTML único (simulador, página inicial e manuais).</p>
 </section>
+<section id="boot">
+  <h2>Carregamento e tela de carga</h2>
 
-<section id="ia">
-  <h2>IA contextual (App 7 e App 8)</h2>
-  <figure class="board">
-    <svg viewBox="0 0 800 180" role="img" aria-label="Cadeia de failover de IA">
-      <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#ffd36b"/></marker></defs>
-      <g font-size="12" fill="#e9f3ef" text-anchor="middle">
-        <rect x="10" y="60" width="120" height="50" rx="10" fill="#1c3e48"/><text x="70" y="90">pergunta</text>
-        <rect x="170" y="60" width="110" height="50" rx="10" fill="#2a3448" stroke="#ff8a3d"/><text x="225" y="84">anthropic</text><text x="225" y="100" font-size="10.5" fill="#9fc">AI_MODEL</text>
-        <rect x="300" y="60" width="110" height="50" rx="10" fill="#2a3448" stroke="#ff8a3d"/><text x="355" y="84">openai</text><text x="355" y="100" font-size="10.5" fill="#9fc">pausa se falhar</text>
-        <rect x="430" y="60" width="110" height="50" rx="10" fill="#2a3448" stroke="#ff8a3d"/><text x="485" y="90">groq · gemini …</text>
-        <rect x="580" y="20" width="200" height="50" rx="10" fill="#173a2a" stroke="#3ee6a0"/><text x="680" y="42">resposta + provedor</text><text x="680" y="58" font-size="10.5" fill="#bfe">etiqueta HIPÓTESE</text>
-        <rect x="580" y="100" width="200" height="50" rx="10" fill="#3a1d1d" stroke="#ff5d5d"/><text x="680" y="122">fallback offline</text><text x="680" y="138" font-size="10.5" fill="#fbb">FAQ do livro · dicionários</text>
-      </g>
-      <g stroke="#ffd36b" stroke-width="1.8" fill="none" marker-end="url(#a5)"><path d="M130 85h38"/><path d="M280 85h18"/><path d="M410 85h18"/><path d="M540 75 L578 50"/><path d="M540 95 L578 120"/></g>
-    </svg>
-  </figure>
-  <figcaption><b>Prancha T4.</b> Ordem por <code>AI_PROVIDERS</code>; provedor que falha (rede, 429, 5xx, chave inválida) entra em pausa crescente (<code>AI_COOLDOWN_S</code>).</figcaption>
+  <p><span class="mono">js/boot.js</span> (<span class="mono">AxonBoot</span>): <span class="mono">start(etapas)</span> abre a tela bloqueante; <span class="mono">task(chave, rótulo, peso)</span> devolve <span class="mono">progress/done/fail</span>; <span class="mono">fetchProgress(url, …)</span> lê o corpo em fluxo e informa bytes (usa <span class="mono">bytes</span> do manifesto quando não há <span class="mono">content-length</span>). Também aceita eventos <span class="mono">axon:load</span>. Dispara <span class="mono">axon:ready</span> ao fim da carga inicial e <span class="mono">axon:taskdone</span> nas seguintes; eventos de teclado, roda e ponteiro são interceptados enquanto a tela está ativa. Após 90 s aparece “Continuar assim mesmo”.</p>
+  <p><span class="mono">js/autotrans.js</span> funciona com ou sem <span class="mono">i18n.js</span>: nas páginas sem ele (portal e manuais) cria as próprias bandeiras e guarda o idioma em <span class="mono">axon.lang</span>. A primeira passada de tradução de cada idioma é uma tarefa do <span class="mono">AxonBoot</span>; as seguintes aparecem só no anel da bandeira.</p>
+<h3>Desempenho</h3>
   <ul>
-    <li>Chaves lidas <b>apenas</b> do ambiente do container; nunca logadas nem devolvidas (<code>/api/ai/status</code> lista só nomes de provedores).</li>
-    <li>O prompt do Axon Bot proíbe inventar números, prescrever parâmetros e afirmar eficácia; números entram só pelo campo <code>context</code>, vindos do núcleo.</li>
-    <li>O tradutor preserva símbolos, unidades, equações e etiquetas; a interface usa dicionários estáticos (pt, en, es, zh, hi).</li>
+    <li>nginx com <span class="mono">gzip</span> para JS, CSS, JSON e SVG, e <span class="mono">gzip_static</span> para <span class="mono">/anatomy/</span>: o Dockerfile gera <span class="mono">*.bin.gz</span> (21 MB → 9,6 MB). <span class="mono">/anatomy/</span> com <span class="mono">expires 1d</span> e <span class="mono">/vendor/</span> com 7 dias; JS, CSS e HTML seguem revalidados a cada carga.</li>
+    <li><span class="mono">stage3d.js</span>: pele, esqueleto, órgãos e vasos descem em paralelo (<span class="mono">fetchLayer</span>) e são montados em ordem; os 457 músculos carregam em segundo plano depois de <span class="mono">axon:ready</span> (<span class="mono">ensureMuscles(true)</span>, sem tela de carga); quem precisa deles antes chama <span class="mono">ensureMuscles()</span> e espera <span class="mono">axon:muscles</span>.</li>
+    <li>Níveis 2–5 construídos em tempo ocioso (<span class="mono">requestIdleCallback</span>) depois da liberação, ou na hora se o usuário descer de nível antes.</li>
+    <li><span class="mono">boot.js</span>: com <span class="mono">content-encoding</span>, o progresso usa o tamanho descomprimido do manifesto.</li>
+    <li>Medido no Chrome com rede limitada (servidor de teste que imita o nginx, <span class="mono">scripts/doc_capture/srv_gz.py</span> e <span class="mono">loadtime.js</span>): até a interação liberada, 22,0 s → 7,4 s a 30 Mbit/s e 30,3 s → 12,1 s a 10 Mbit/s; 23,2 MB → 7,4 MB transferidos.</li>
   </ul>
+  
 </section>
 
 <section id="anatomia">
@@ -296,17 +383,17 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
   </figure>
   <figcaption><b>Prancha T7.</b> <code>scripts/build_anatomy.py</code> — reprodutível: <code>python3 scripts/build_anatomy.py /caminho/BodyParts3D_data --preview</code>.</figcaption>
   <div class="scroll"><table class="stack">
-    <tr><th>Camada</th><th>Estruturas</th><th>Decimação (célula)</th><th>Tamanho</th><th>Carga</th></tr>
-    <tr><td>Pele (+ dermátomos)</td><td class="n">2</td><td class="n">7 mm</td><td class="n">3,3 MB</td><td>inicial</td></tr>
-    <tr><td>Esqueleto e discos</td><td class="n">258</td><td class="n">1,4–3 mm</td><td class="n">5,7 MB</td><td>inicial</td></tr>
-    <tr><td>Órgãos e regiões encefálicas</td><td class="n">157</td><td class="n">1,8–3,6 mm</td><td class="n">5,5 MB</td><td>após o esqueleto</td></tr>
-    <tr><td>Vasos</td><td class="n">56</td><td class="n">1,6–3,2 mm</td><td class="n">0,8 MB</td><td>após os órgãos</td></tr>
-    <tr><td>Músculos</td><td class="n">457</td><td class="n">2,5–6,5 mm</td><td class="n">6,2 MB</td><td>ao ligar a camada</td></tr>
+    <tr><th>Camada</th><th>Estruturas</th><th>Decimação (célula)</th><th>Tamanho (sem compressão; o servidor entrega ≈ 45 %)</th><th>Carga</th></tr>
+    <tr><td>Pele (+ dermátomos)</td><td class="n">2</td><td class="n">7 mm</td><td class="n">3,3 MB</td><td>abertura, em paralelo</td></tr>
+    <tr><td>Esqueleto e discos</td><td class="n">258</td><td class="n">1,4–3 mm</td><td class="n">5,7 MB</td><td>abertura, em paralelo</td></tr>
+    <tr><td>Órgãos e regiões encefálicas</td><td class="n">157</td><td class="n">1,8–3,6 mm</td><td class="n">5,5 MB</td><td>abertura, em paralelo</td></tr>
+    <tr><td>Vasos</td><td class="n">56</td><td class="n">1,6–3,2 mm</td><td class="n">0,8 MB</td><td>abertura, em paralelo</td></tr>
+    <tr><td>Músculos</td><td class="n">457</td><td class="n">2,5–6,5 mm</td><td class="n">6,2 MB</td><td>segundo plano, após a liberação</td></tr>
   </table></div>
   <p>Cada camada vira uma única malha (poucas chamadas de desenho), com cor por estrutura e o atributo <code>pid</code> por vértice, que permite identificar a estrutura clicada (nome em português e ID FMA). Coordenadas são quantizadas em int16 dentro da caixa do corpo (erro &lt; 0,03 mm).</p>
   <div class="note"><b>Licença e atribuição.</b> BodyParts3D, © The Database Center for Life Science, licenciado sob Creative Commons Attribution-Share Alike 2.1 Japan. Cite: Mitsuhashi N et al. BodyParts3D: 3D structure database for anatomical concepts. <i>Nucleic Acids Res.</i> 2009;37:D782-5. doi:10.1093/nar/gkn613. Os arquivos derivados em <code>frontend/anatomy/</code> são distribuídos sob a mesma licença (compartilhamento pela mesma licença); o código do axon é separado deles. O crédito aparece permanentemente no canto do palco.</div>
   <div class="note warn"><b>Limites.</b> Um único corpo masculino adulto, sem variação individual. BodyParts3D não contém nervos periféricos: os trajetos são construídos a partir de marcos ósseos reais (eixos de úmero, rádio, ulna, fêmur, tíbia e fíbula; forames de cada vértebra; linha central de cada costela) e são <span class="tag t-pre">PREMISSA</span> didática. O mapa de dermátomos é simplificado e não mostra a sobreposição entre territórios vizinhos. Outras bases citadas como referência visual (Human Reference Atlas, PrintAnatomy, Zygote Body, coleção Dundee no Sketchfab) não foram incorporadas: têm licenças próprias por modelo ou não permitem redistribuição; o pipeline aceita novas fontes em STL/OBJ com o mesmo procedimento.</div>
-  <h3 id="reflexos">Pontos reflexos e associações em camadas (v0.4)</h3>
+  <h3 id="reflexos">Pontos reflexos e associações em camadas</h3>
   <p><code>build_anatomy.py · reflex_points()</code> ancora cada ponto num marco real (centroide de osso, extremidade de osso longo, centroide de músculo ou víscera) mais um deslocamento em unidades do palco, e projeta na pele: entre os vértices da pele num raio de 0,18 u escolhe o que maximiza <code>cos(v, d) − 2·|v| + 0,5·(n·d)</code>, onde <code>d</code> é a direção de saída. O manifesto ganha <code>reflex[]</code>:</p>
   <pre><code>{ "id": "ST36", "cat": "acu|aur|tp|head", "p": [x,y,z], "n": [nx,ny,nz],
   "derm": "L5", "mapDerm": "L5", "seg": "L4–L5",
@@ -336,66 +423,10 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
     <li><b>Tamanho na tela constante:</b> o marcador escala com a distância da câmera; rótulos e marcadores do lado oposto à câmera (normal · visão &lt; 0) esmaecem.</li>
   </ul>
   <div class="note"><b>Procedência.</b> Localizações e territórios: <span class="tag t-lit">LITERATURA</span> (OMS 2008; Peuker &amp; Filler 2002; Travell &amp; Simons 1999; Head 1893). Projeção na malha e trajetos nervosos: <span class="tag t-pre">PREMISSA</span>. Meridianos: <span class="tag t-hip">HIPÓTESE / EVIDÊNCIA EM INVESTIGAÇÃO</span>. Quando o mapa de dermátomos do app diverge do segmento citado, os dois são guardados (<code>seg</code>, <code>mapDerm</code>).</div>
-  <h3 id="portalapi">Portal, painel e feeds (v0.7)</h3>
-  <p><code>backend/app/portal.py</code> guarda notícias, agenda, linha do tempo, mídia, episódios, inscritos e chamados num único <code>portal.json</code> em <code>PORTAL_DIR</code> (volume <code>./data/portal:/srv/portal</code>, dono 10001, criado pelo <code>setup_vps.sh</code>), com trava <code>fcntl</code> e gravação atômica. O primeiro arranque usa <code>seed_portal.json</code> (gerado por <code>scripts/build_portal_seed.py</code>); cada versão nova de <code>release.json</code> vira notícia e marco automaticamente.</p>
-  <div class="scroll"><table class="stack"><tr><th>Rota</th><th>Uso</th></tr>
-  <tr><td><code>GET /api/portal/public</code></td><td>Só itens <code>publicado</code>.</td></tr>
-  <tr><td><code>/feed.xml</code> · <code>/podcast.xml</code> · <code>/agenda.ics</code></td><td>RSS 2.0, RSS com <code>enclosure</code> (só episódios com áudio) e iCalendar (fuso America/Sao_Paulo).</td></tr>
-  <tr><td><code>POST /api/portal/subscribe</code> · <code>/support</code></td><td>Consentimento obrigatório; limite por IP; descadastro por token apaga o registro.</td></tr>
-  <tr><td><code>/api/portal/admin/*</code></td><td><code>Authorization: Bearer ADMIN_TOKEN</code>: <code>all</code>, <code>apply</code> (create, update, publish, unpublish, archive, delete), <code>assist</code>, <code>upload</code> (corpo bruto, até 80 MB; MIME em lista fechada), <code>episodes/{id}/tts</code>, <code>newsletter/draft</code>, <code>newsletter/send</code>, <code>subscribers.csv</code>, <code>tickets/{id}</code>.</td></tr></table></div>
-  <p><b>Assistente:</b> o modelo recebe o esquema, um índice do conteúdo atual e o material colado, e responde JSON <code>{message, ops}</code>; <code>clean()</code> descarta campos fora do esquema e valores fora das listas, e o painel mostra cada operação com o valor anterior antes de aplicar. <b>Voz:</b> com <code>OPENAI_API_KEY</code>, <code>tts()</code> gera MP3 (<code>PODCAST_VOICE</code>); sem chave, a página lê o roteiro com <code>speechSynthesis</code>. <b>E-mail:</b> <code>SMTP_HOST/PORT/USER/PASS/FROM</code> (STARTTLS). O proxy do host e o nginx do container aceitam 100 MB em <code>/api/portal/admin/upload</code>.</p>
-</section>
+  </section>
+<section id="corpo">
+  <h2>Corpo do paciente e níveis por estrutura</h2>
 
-<section id="atlas">
-  <h2>Atlas visual: anatomia renderizada com camada esquemática</h2>
-  <p class="lead">Capturas geradas por <span class="mono">scripts/doc_capture/cap.js</span> (Playwright, câmera e âncoras 3D projetadas) e compostas por <span class="mono">scripts/build_doc_figures.py</span>.</p>
-  <figure class="anat" data-id="perna"><input type="checkbox" class="anat-cb" id="anat-perna" checked><div class="anat-st"><img src="img/anat/perna.jpg" alt="Membro inferior direito: músculos, nervos e o axônio motor até a placa" loading="lazy"><svg class="anat-sv" viewBox="0 0 1600 1000" aria-hidden="true"><g class="ac" style="--c:#ffd166"><path d="M796,43 L265,43 L239,43" class="ld"/><circle cx="796" cy="43" r="7" class="an"/><circle cx="796" cy="43" r="15" class="ar"/><rect x="36" y="24" width="203" height="38" rx="19" class="lb"/><circle cx="56" cy="43" r="13" class="nb"/><text x="56" y="49" class="nt">1</text><text x="78" y="50" class="tx">Nervo femoral</text></g><g class="ac" style="--c:#ffd166"><path d="M777,759 L253,797 L227,797" class="ld"/><circle cx="777" cy="759" r="7" class="an"/><circle cx="777" cy="759" r="15" class="ar"/><rect x="36" y="778" width="191" height="38" rx="19" class="lb"/><circle cx="56" cy="797" r="13" class="nb"/><text x="56" y="803" class="nt">2</text><text x="78" y="804" class="tx">Nervo tibial</text></g><g class="ac" style="--c:#ffd166"><path d="M746,636 L334,647 L308,647" class="ld"/><circle cx="746" cy="636" r="7" class="an"/><circle cx="746" cy="636" r="15" class="ar"/><rect x="36" y="628" width="272" height="38" rx="19" class="lb"/><circle cx="56" cy="647" r="13" class="nb"/><text x="56" y="653" class="nt">3</text><text x="78" y="654" class="tx">Nervo fibular comum</text></g><g class="ac" style="--c:#ff9a5c"><path d="M777,719 L288,697 L262,697" class="ld"/><circle cx="777" cy="719" r="7" class="an"/><circle cx="777" cy="719" r="15" class="ar"/><rect x="36" y="678" width="226" height="38" rx="19" class="lb"/><circle cx="56" cy="697" r="13" class="nb"/><text x="56" y="703" class="nt">4</text><text x="78" y="704" class="tx">Tibial anterior</text></g><g class="ac" style="--c:#ff9a5c"><path d="M788,596 L253,597 L227,597" class="ld"/><circle cx="788" cy="596" r="7" class="an"/><circle cx="788" cy="596" r="15" class="ar"/><rect x="36" y="578" width="191" height="38" rx="19" class="lb"/><circle cx="56" cy="597" r="13" class="nb"/><text x="56" y="603" class="nt">5</text><text x="78" y="604" class="tx">Gastrocnêmio</text></g><g class="ac" style="--c:#ff9a5c"><path d="M748,251 L265,251 L239,251" class="ld"/><circle cx="748" cy="251" r="7" class="an"/><circle cx="748" cy="251" r="15" class="ar"/><rect x="36" y="232" width="203" height="38" rx="19" class="lb"/><circle cx="56" cy="251" r="13" class="nb"/><text x="56" y="257" class="nt">6</text><text x="78" y="258" class="tx">Vasto lateral</text></g><g class="ac" style="--c:#ff9a5c"><path d="M786,180 L253,180 L227,180" class="ld"/><circle cx="786" cy="180" r="7" class="an"/><circle cx="786" cy="180" r="15" class="ar"/><rect x="36" y="161" width="191" height="38" rx="19" class="lb"/><circle cx="56" cy="180" r="13" class="nb"/><text x="56" y="186" class="nt">7</text><text x="78" y="187" class="tx">Reto femoral</text></g><g class="ac" style="--c:#e08cff"><path d="M779,508 L566,497 L540,497" class="ld"/><circle cx="779" cy="508" r="7" class="an"/><circle cx="779" cy="508" r="15" class="ar"/><rect x="36" y="478" width="504" height="38" rx="19" class="lb"/><circle cx="56" cy="497" r="13" class="nb"/><text x="56" y="503" class="nt">8</text><text x="78" y="504" class="tx">Axônio motor α (raiz L5 → placa motora)</text></g><g class="ac" style="--c:#e08cff"><path d="M777,719 L485,747 L459,747" class="ld"/><circle cx="777" cy="719" r="7" class="an"/><circle cx="777" cy="719" r="15" class="ar"/><rect x="36" y="728" width="423" height="38" rx="19" class="lb"/><circle cx="56" cy="747" r="13" class="nb"/><text x="56" y="753" class="nt">9</text><text x="78" y="754" class="tx">Placa motora (zona de inervação)</text></g><g class="ac" style="--c:#ff6fa8"><path d="M772,590 L276,547 L250,547" class="ld"/><circle cx="772" cy="590" r="7" class="an"/><circle cx="772" cy="590" r="15" class="ar"/><rect x="36" y="528" width="214" height="38" rx="19" class="lb"/><circle cx="56" cy="547" r="13" class="nb"/><text x="56" y="553" class="nt">10</text><text x="78" y="554" class="tx">ST36 · Zusanli</text></g><g class="ac" style="--c:#ff6fa8"><path d="M811,843 L1300,843 L1326,843" class="ld"/><circle cx="811" cy="843" r="7" class="an"/><circle cx="811" cy="843" r="15" class="ar"/><rect x="1326" y="824" width="238" height="38" rx="19" class="lb"/><circle cx="1346" cy="843" r="13" class="nb"/><text x="1346" y="849" class="nt">11</text><text x="1368" y="850" class="tx">SP6 · Sanyinjiao</text></g></svg></div><figcaption><div class="anat-h"><b>Membro inferior direito: músculos, nervos e o axônio motor até a placa</b><label for="anat-perna" class="anat-tg">camada esquemática</label></div><p>Profundidade “Músculos”: pele quase transparente, músculos, vasos e trajetos nervosos (em amarelo os nervos do plexo lombossacral). Em lilás, o prolongamento do axônio α da raiz L5 pelo nervo fibular até a placa motora do tibial anterior, traçado pelo preditor morfométrico.</p><div class="anat-lg"><span><i style="background:#e08cff"></i>axônio / placa motora</span> <span><i style="background:#ff9a5c"></i>músculo</span> <span><i style="background:#ffd166"></i>nervo</span> <span><i style="background:#ff6fa8"></i>ponto reflexo</span><span class="tag t-mod">CAPTURA DO SIMULADOR</span><span class="tag t-pre">ANATOMIA BODYPARTS3D · TRAJETOS NERVOSOS: PREMISSA DIDÁTICA</span></div></figcaption></figure>
-  <figure class="anat" data-id="nivel3"><input type="checkbox" class="anat-cb" id="anat-nivel3" checked><div class="anat-st"><img src="img/anat/nivel3.jpg" alt="Nível 3 · fascículo com calibres previstos para o paciente" loading="lazy"><svg class="anat-sv" viewBox="0 0 1600 1000" aria-hidden="true"><g class="ac" style="--c:#e9f6f8"><path d="M738,258 L648,258 L622,258" class="ld"/><circle cx="738" cy="258" r="7" class="an"/><circle cx="738" cy="258" r="15" class="ar"/><rect x="36" y="239" width="586" height="38" rx="19" class="lb"/><circle cx="56" cy="258" r="13" class="nb"/><text x="56" y="264" class="nt">1</text><text x="78" y="265" class="tx">Epineuro · colágeno, adipócitos, vasa nervorum</text></g><g class="ac" style="--c:#e9f6f8"><path d="M1034,449 L1080,449 L1106,449" class="ld"/><circle cx="1034" cy="449" r="7" class="an"/><circle cx="1034" cy="449" r="15" class="ar"/><rect x="1106" y="430" width="458" height="38" rx="19" class="lb"/><circle cx="1126" cy="449" r="13" class="nb"/><text x="1126" y="455" class="nt">2</text><text x="1148" y="456" class="tx">Perineuro (barreira hemato-nervosa)</text></g><g class="ac" style="--c:#e9f6f8"><path d="M1226,641 L918,641 L944,641" class="ld"/><circle cx="1226" cy="641" r="7" class="an"/><circle cx="1226" cy="641" r="15" class="ar"/><rect x="944" y="622" width="620" height="38" rx="19" class="lb"/><circle cx="964" cy="641" r="13" class="nb"/><text x="964" y="647" class="nt">3</text><text x="986" y="648" class="tx">Endoneuro · fibras mielinizadas e feixes de Remak</text></g><g class="ac" style="--c:#e9f6f8"><path d="M693,177 L450,177 L424,177" class="ld"/><circle cx="693" cy="177" r="7" class="an"/><circle cx="693" cy="177" r="15" class="ar"/><rect x="36" y="158" width="388" height="38" rx="19" class="lb"/><circle cx="56" cy="177" r="13" class="nb"/><text x="56" y="183" class="nt">4</text><text x="78" y="184" class="tx">Eletrodo cuff (Pt + silicone)</text></g><g class="ac" style="--c:#e9f6f8"><path d="M692,334 L706,334 L680,334" class="ld"/><circle cx="692" cy="334" r="7" class="an"/><circle cx="692" cy="334" r="15" class="ar"/><rect x="36" y="314" width="644" height="38" rx="19" class="lb"/><circle cx="56" cy="334" r="13" class="nb"/><text x="56" y="340" class="nt">5</text><text x="78" y="340" class="tx">Ramo colateral · 19 Aβ + 15 Aδ dos fascículos 2, 6…</text></g><g class="ac" style="--c:#e9f6f8"><path d="M655,705 L706,705 L680,705" class="ld"/><circle cx="655" cy="705" r="7" class="an"/><circle cx="655" cy="705" r="15" class="ar"/><rect x="36" y="686" width="644" height="38" rx="19" class="lb"/><circle cx="56" cy="705" r="13" class="nb"/><text x="56" y="711" class="nt">6</text><text x="78" y="712" class="tx">Plexo intrafascicular: axônios trocam de fascículo…</text></g></svg></div><figcaption><div class="anat-h"><b>Nível 3 · fascículo com calibres previstos para o paciente</b><label for="anat-nivel3" class="anat-tg">camada esquemática</label></div><p>Corte do nervo com epineuro, perineuro em lamelas e endoneuro. A composição e o calibre das fibras seguem o preditor morfométrico (Aα lilás, Aβ azul, Aγ verde-água, Aδ laranja); fibras recrutadas brilham.</p><div class="anat-lg"><span><i style="background:#e9f6f8"></i>estrutura</span><span class="tag t-mod">CAPTURA DO SIMULADOR</span><span class="tag t-pre">ANATOMIA BODYPARTS3D · TRAJETOS NERVOSOS: PREMISSA DIDÁTICA</span></div></figcaption></figure>
-  <figure class="anat" data-id="tronco"><input type="checkbox" class="anat-cb" id="anat-tronco" checked><div class="anat-st"><img src="img/anat/tronco.jpg" alt="Tronco: vísceras, vago e cadeia simpática" loading="lazy"><svg class="anat-sv" viewBox="0 0 1600 1000" aria-hidden="true"><g class="ac" style="--c:#c99bff"><path d="M814,309 L1405,309 L1431,309" class="ld"/><circle cx="814" cy="309" r="7" class="an"/><circle cx="814" cy="309" r="15" class="ar"/><rect x="1431" y="290" width="133" height="38" rx="19" class="lb"/><circle cx="1451" cy="309" r="13" class="nb"/><text x="1451" y="315" class="nt">1</text><text x="1473" y="316" class="tx">Coração</text></g><g class="ac" style="--c:#c99bff"><path d="M738,233 L184,233 L158,233" class="ld"/><circle cx="738" cy="233" r="7" class="an"/><circle cx="738" cy="233" r="15" class="ar"/><rect x="36" y="214" width="122" height="38" rx="19" class="lb"/><circle cx="56" cy="233" r="13" class="nb"/><text x="56" y="239" class="nt">2</text><text x="78" y="240" class="tx">Pulmão</text></g><g class="ac" style="--c:#c99bff"><path d="M737,440 L184,440 L158,440" class="ld"/><circle cx="737" cy="440" r="7" class="an"/><circle cx="737" cy="440" r="15" class="ar"/><rect x="36" y="421" width="122" height="38" rx="19" class="lb"/><circle cx="56" cy="440" r="13" class="nb"/><text x="56" y="446" class="nt">3</text><text x="78" y="447" class="tx">Fígado</text></g><g class="ac" style="--c:#c99bff"><path d="M850,457 L1393,457 L1419,457" class="ld"/><circle cx="850" cy="457" r="7" class="an"/><circle cx="850" cy="457" r="15" class="ar"/><rect x="1419" y="438" width="145" height="38" rx="19" class="lb"/><circle cx="1439" cy="457" r="13" class="nb"/><text x="1439" y="463" class="nt">4</text><text x="1461" y="464" class="tx">Estômago</text></g><g class="ac" style="--c:#c99bff"><path d="M734,539 L149,539 L123,539" class="ld"/><circle cx="734" cy="539" r="7" class="an"/><circle cx="734" cy="539" r="15" class="ar"/><rect x="36" y="520" width="87" height="38" rx="19" class="lb"/><circle cx="56" cy="539" r="13" class="nb"/><text x="56" y="545" class="nt">5</text><text x="78" y="546" class="tx">Rim</text></g><g class="ac" style="--c:#6ee7a8"><path d="M815,151 L1370,151 L1396,151" class="ld"/><circle cx="815" cy="151" r="7" class="an"/><circle cx="815" cy="151" r="15" class="ar"/><rect x="1396" y="132" width="168" height="38" rx="19" class="lb"/><circle cx="1416" cy="151" r="13" class="nb"/><text x="1416" y="157" class="nt">6</text><text x="1438" y="158" class="tx">Nervo vago</text></g><g class="ac" style="--c:#6ee7a8"><path d="M794,180 L300,180 L274,180" class="ld"/><circle cx="794" cy="180" r="7" class="an"/><circle cx="794" cy="180" r="15" class="ar"/><rect x="36" y="161" width="238" height="38" rx="19" class="lb"/><circle cx="56" cy="180" r="13" class="nb"/><text x="56" y="186" class="nt">7</text><text x="78" y="187" class="tx">Tronco simpático</text></g><g class="ac" style="--c:#ffd166"><path d="M955,361 L1254,361 L1280,361" class="ld"/><circle cx="955" cy="361" r="7" class="an"/><circle cx="955" cy="361" r="15" class="ar"/><rect x="1280" y="342" width="284" height="38" rx="19" class="lb"/><circle cx="1300" cy="361" r="13" class="nb"/><text x="1300" y="367" class="nt">8</text><text x="1322" y="368" class="tx">Nervo intercostal T6</text></g><g class="ac" style="--c:#ffd166"><path d="M942,521 L1242,521 L1268,521" class="ld"/><circle cx="942" cy="521" r="7" class="an"/><circle cx="942" cy="521" r="15" class="ar"/><rect x="1268" y="502" width="296" height="38" rx="19" class="lb"/><circle cx="1288" cy="521" r="13" class="nb"/><text x="1288" y="527" class="nt">9</text><text x="1310" y="528" class="tx">Nervo intercostal T10</text></g></svg></div><figcaption><div class="anat-h"><b>Tronco: vísceras, vago e cadeia simpática</b><label for="anat-tronco" class="anat-tg">camada esquemática</label></div><p>Profundidade “Vísceras e nervos”: sem pele e sem músculos. Vago e tronco simpático na cor autonômica; nervos intercostais segmentares; zonas de Head ativas.</p><div class="anat-lg"><span><i style="background:#6ee7a8"></i>autonômico</span> <span><i style="background:#ffd166"></i>nervo</span> <span><i style="background:#c99bff"></i>órgão</span><span class="tag t-mod">CAPTURA DO SIMULADOR</span><span class="tag t-pre">ANATOMIA BODYPARTS3D · TRAJETOS NERVOSOS: PREMISSA DIDÁTICA</span></div></figcaption></figure>
-</section>
-<section id="v016">
-  <h2>Contexto do usuário (v0.16)</h2>
-  <p><span class="mono">js/profile.js</span> (<span class="mono">AxonProfile</span>): <span class="mono">ROLES</span> define, por profissão, os aplicativos do dock (<span class="mono">dock</span>), os ícones da área de trabalho (<span class="mono">desk</span>), o cartão de variações (<span class="mono">vari</span>) e os atalhos (<span class="mono">quick</span>). <span class="mono">PROCS</span> define, por procedimento, as modalidades (<span class="mono">mods</span>, a primeira é a padrão), o instrumento (<span class="mono">tray</span>), a aba do atlas, o cenário de Variações (<span class="mono">sc</span>) e o capítulo do livro. <span class="mono">apply()</span> marca com <span class="mono">data-ctxoff</span> o que não pertence ao contexto (CSS <span class="mono">display:none</span>) e roda de novo, uma vez por quadro, quando o DOM muda (MutationObserver), porque o painel direito e o dock são redesenhados. Estado em <span class="mono">localStorage["axon.profile.v1"]</span>; <span class="mono">?perfil=</span> e <span class="mono">?proc=</span> na URL; evento <span class="mono">axon:context</span>. Nenhum cálculo depende do contexto.</p>
-</section>
-
-<section id="v015">
-  <h2>Módulos da v0.15 e linha do tempo do método</h2>
-  <div class="scroll"><table class="stack"><tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
-    <tr><td class="mono">js/poc.js</td><td class="mono">AxonPoC</td><td>Núcleo mínimo <span class="mono">minimal()</span> (31 linhas) exibido por <span class="mono">Function.toString</span>, sem <span class="mono">eval</span> (compatível com a CSP sem <span class="mono">unsafe-eval</span>). Anotação por linha em <span class="mono">notes</span>; montagem automática em <span class="mono">[data-axon-poc]</span>. Paridade com <span class="mono">AxonModel.Ith</span> exibida quando o núcleo está carregado.</td></tr>
-    <tr><td class="mono">js/history.js</td><td class="mono">AxonHistory</td><td>Marcos com fonte (DOI/PMID só quando conferidos), tabela de fibras, documentação do estudo e glossário; estilos próprios (<span class="mono">.axh-*</span>) para fundos claros e escuros; montagem automática em <span class="mono">[data-axon-history="timeline|docs"]</span>.</td></tr>
-    <tr><td class="mono">js/analysis.js</td><td class="mono">AxonAnalysis.CTX</td><td>Contexto em seis partes por função da aba Código; janelas <span class="mono">poc</span> e <span class="mono">history</span>.</td></tr></table></div>
-  <h3>Carregamento</h3>
-  <ul>
-    <li>nginx com <span class="mono">gzip</span> para JS, CSS, JSON e SVG, e <span class="mono">gzip_static</span> para <span class="mono">/anatomy/</span>: o Dockerfile gera <span class="mono">*.bin.gz</span> (21 MB → 9,6 MB). <span class="mono">/anatomy/</span> com <span class="mono">expires 1d</span> e <span class="mono">/vendor/</span> com 7 dias; JS, CSS e HTML seguem revalidados a cada carga.</li>
-    <li><span class="mono">stage3d.js</span>: pele, esqueleto, órgãos e vasos descem em paralelo (<span class="mono">fetchLayer</span>) e são montados em ordem; os 457 músculos carregam em segundo plano depois de <span class="mono">axon:ready</span> (<span class="mono">ensureMuscles(true)</span>, sem tela de carga); quem precisa deles antes chama <span class="mono">ensureMuscles()</span> e espera <span class="mono">axon:muscles</span>.</li>
-    <li>Níveis 2–5 construídos em tempo ocioso (<span class="mono">requestIdleCallback</span>) depois da liberação, ou na hora se o usuário descer de nível antes.</li>
-    <li><span class="mono">boot.js</span>: com <span class="mono">content-encoding</span>, o progresso usa o tamanho descomprimido do manifesto.</li>
-    <li>Medido no Chrome com rede limitada (servidor de teste que imita o nginx, <span class="mono">scripts/doc_capture/srv_gz.py</span> e <span class="mono">loadtime.js</span>): até a interação liberada, 22,0 s → 7,4 s a 30 Mbit/s e 30,3 s → 12,1 s a 10 Mbit/s; 23,2 MB → 7,4 MB transferidos.</li>
-  </ul>
-  <h3>Linha do tempo</h3>
-  <div data-axon-history="timeline"></div>
-</section>
-
-<section id="v014">
-  <h2>Módulos da v0.14</h2>
-  <div class="scroll"><table class="stack"><tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
-    <tr><td class="mono">js/analysis.js</td><td class="mono">AxonAnalysis</td><td>Janelas <span class="mono">mathdesc</span> e <span class="mono">variation</span>; <span class="mono">hC</span>/<span class="mono">IthC</span> (cabo contínuo passivo das amielínicas: segmentos de 50 µm, 201 segmentos, cm 1 µF/cm², gl 0,3 mS/cm²); <span class="mono">ithCfast</span> (grade de 7 diâmetros em log-log); <span class="mono">dstar</span> genérico; gráficos em canvas.</td></tr>
-    <tr><td class="mono">js/histo.js</td><td class="mono">AxonHisto</td><td><span class="mono">focal(p, tecido)</span>: pressão in situ p·10^(−α f d / 20), com α = 0,5 dB/cm/MHz; P<sub>cav</sub> = ½[1 + erf((p − p<sub>t</sub>)/(σ√2))], com p<sub>t</sub> = 28 MPa e σ = 1,2 MPa; zona focal com largura λ·F# e comprimento 7·λ·F#²; lesão onde p &gt; p<sub>t</sub>; MI = p/√f. <span class="mono">onNerve</span>: sobreposição da lesão com o nervo.</td></tr>
-    <tr><td class="mono">js/model.js</td><td class="mono">AxonModel</td><td><span class="mono">h(D, r, o)</span> aceita <span class="mono">o.gr</span>, <span class="mono">o.lk</span>, <span class="mono">o.cm</span>, <span class="mono">o.gl</span>; <span class="mono">Ith</span> aceita <span class="mono">o.vth</span>. Os valores padrão preservam a paridade com o Python.</td></tr></table></div>
-  <p>Limitação documentada: no núcleo passivo, c<sub>m</sub>/g<sub>l</sub> ≈ 66 µs dá cronaxia abaixo de 20 µs para Aβ, enquanto a constante força-duração humana fica em 459–665 µs (Mogyoros 1996). Durações de pulso longas mudam pouco o limiar no núcleo.</p>
-</section>
-
-<section id="v013">
-  <h2>Atlas integrado e base de referências (v0.13)</h2>
-  <div class="scroll"><table class="stack"><tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
-    <tr><td class="mono">js/acuref.js</td><td class="mono">AxonAcuRef</td><td>Fontes (<span class="mono">SRC</span>), evidência conferida (<span class="mono">EV</span>, com PMID e DOI), ligação ponto × indicação (<span class="mono">EVID</span>), evidência por condição (<span class="mono">COND</span>), tabelas de categorias clássicas e <span class="mono">info(id, p)</span>, <span class="mono">search(q)</span>, <span class="mono">pressNote(id)</span>.</td></tr>
-    <tr><td class="mono">js/atlasui.js</td><td class="mono">AxonAtlas</td><td>Aba Mapa: <span class="mono">bodyImage(v)</span> renderiza a malha da pele deformada com câmera ortográfica num WebGLRenderer próprio, em cache por versão do paciente e vista; <span class="mono">drawMap</span> projeta os pontos com a mesma função da vista; ficha com <span class="mono">refBlock</span>.</td></tr></table></div>
-  <p>Projeções: frente (x, y), costas (−x, y), lateral direita (z, y), lateral esquerda (−z, y). Um ponto é visível quando a normal da pele aponta para o observador (produto acima de −0,12). Linhas de meridiano ligam pontos consecutivos do mesmo lado a menos de 0,55 unidade de malha (≈ 25 cm).</p>
-  <p>Regra editorial: só entra em <span class="mono">EV</span> referência conferida no PubMed, e o resumo do resultado segue o resumo publicado. Os segmentos viscerais da dor referida são aproximados <span class="tag t-lit">LITERATURA</span>.</p>
-</section>
-
-<section id="v012">
-  <h2>Módulos e modelo da v0.12</h2>
   <div class="scroll"><table class="stack">
     <tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
     <tr><td class="mono">js/dissect.js</td><td class="mono">AxonDissect</td><td>Deformação do corpo pelo paciente: <span class="mono">makeWarp</span> (estatura, arcabouço feminino, mamas, recolhimento genital, tecido adiposo, caquexia, parede abdominal), <span class="mono">uterus</span>, <span class="mono">femaleOrgans</span>, <span class="mono">trunkZone</span>, <span class="mono">warpPoint</span>.</td></tr>
@@ -416,8 +447,17 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
   <p>Cada nível mantém a sua geometria-base, da qual dependem outros módulos (<span class="mono">S.tissue.nv</span>, <span class="mono">S.fibMesh</span>, <span class="mono">S.nodes</span>). A variante é um grupo <span class="mono">ctx</span> acrescentado ao nível. Ela oculta, reduz ou desloca partes da base e restaura tudo ao trocar de contexto. A camada do clique decide o tipo antes do nome; por exemplo, “tibialis anterior” é músculo, não tíbia.</p>
 </section>
 
-<section id="v011">
-  <h2>Módulos da v0.11</h2>
+<section id="atlasdados">
+  <h2>Atlas integrado e base de referências</h2>
+
+  
+  <p>Projeções: frente (x, y), costas (−x, y), lateral direita (z, y), lateral esquerda (−z, y). Um ponto é visível quando a normal da pele aponta para o observador (produto acima de −0,12). Linhas de meridiano ligam pontos consecutivos do mesmo lado a menos de 0,55 unidade de malha (≈ 25 cm).</p>
+  <p>Regra editorial: só entra em <span class="mono">EV</span> referência conferida no PubMed, e o resumo do resultado segue o resumo publicado. Os segmentos viscerais da dor referida são aproximados <span class="tag t-lit">LITERATURA</span>.</p>
+</section>
+
+<section id="interacao">
+  <h2>Interação no corpo, testes e diário de bordo</h2>
+
   <div class="scroll"><table class="stack">
     <tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
     <tr><td class="mono">js/acudata.js</td><td class="mono">AxonAcuData</td><td>361 acupontos + extras (especificação de posicionamento em DSL), segurança, YNSA, linhas MS1–MS14, aurículo GB/T 13734-2008.</td></tr>
@@ -433,33 +473,9 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
   <p>API: <span class="mono">POST /api/logbook</span> (publica; devolve id e token de edição), <span class="mono">GET /api/logbook/{id}</span>, <span class="mono">POST /api/logbook/{id}/comments</span>, <span class="mono">DELETE /api/logbook/{id}</span> com <span class="mono">X-Edit-Token</span>. Armazenamento em <span class="mono">PORTAL_DIR/logbook</span>, escrita atômica, limite de 6 MB, comentários escapados e limitados por IP. A página <span class="mono">diario.html</span> renderiza o HTML num iframe <span class="mono">sandbox</span> sem scripts.</p>
 </section>
 
-<section id="boot">
-  <h2>Carregamento, tarefas e tradução (v0.10)</h2>
-  <p><span class="mono">js/boot.js</span> (<span class="mono">AxonBoot</span>): <span class="mono">start(etapas)</span> abre a tela bloqueante; <span class="mono">task(chave, rótulo, peso)</span> devolve <span class="mono">progress/done/fail</span>; <span class="mono">fetchProgress(url, …)</span> lê o corpo em fluxo e informa bytes (usa <span class="mono">bytes</span> do manifesto quando não há <span class="mono">content-length</span>). Também aceita eventos <span class="mono">axon:load</span>. Dispara <span class="mono">axon:ready</span> ao fim da carga inicial e <span class="mono">axon:taskdone</span> nas seguintes; eventos de teclado, roda e ponteiro são interceptados enquanto a tela está ativa. Após 90 s aparece “Continuar assim mesmo”.</p>
-  <p><span class="mono">js/autotrans.js</span> funciona com ou sem <span class="mono">i18n.js</span>: nas páginas sem ele (portal e manuais) cria as próprias bandeiras e guarda o idioma em <span class="mono">axon.lang</span>. A primeira passada de tradução de cada idioma é uma tarefa do <span class="mono">AxonBoot</span>; as seguintes aparecem só no anel da bandeira.</p>
-</section>
+<section id="mesa">
+  <h2>Mesa de trabalho, dissecção e plano terapêutico</h2>
 
-<section id="v09">
-  <h2>Preditor morfométrico e grafo de correlações (v0.9)</h2>
-  <p><span class="mono">js/morpho.js</span> (<span class="mono">AxonMorpho</span>) e <span class="mono">backend/core/morphometry.py</span> implementam o mesmo cálculo; <span class="mono">tests/test_morphometry.py</span> fixa a paridade com valores do navegador. Quantis analíticos (z = ±1,2816), sem amostragem.</p>
-  <div class="scroll"><table class="stack">
-    <tr><th>Grandeza</th><th>Equação</th><th>Procedência</th></tr>
-    <tr><td>Diâmetro D (classe c)</td><td class="mono">clamp((μ_c + σ_c·z)·s_idade·s_DM·s_altura, 0,6·lo, 1,05·hi)</td><td>faixas LITERATURA; μ, σ PREMISSA</td></tr>
-    <tr><td>Idade</td><td class="mono">s = 1 − 0,016·(idade−30)/10 (fibras grandes)</td><td>DERIVADO de −0,9 m/s/década</td></tr>
-    <tr><td>Altura</td><td class="mono">s = 1 − 0,02·(h−170)/10, só membro inferior</td><td>direção LITERATURA; magnitude PREMISSA</td></tr>
-    <tr><td>Axônio, mielina</td><td class="mono">d = g·D; g' = g + (0,85−g)·desmielinização</td><td>g LITERATURA (0,62–0,75)</td></tr>
-    <tr><td>Internodo</td><td class="mono">L = 100·D</td><td>PREMISSA (L ∝ D)</td></tr>
-    <tr><td>Velocidade</td><td class="mono">VC = k·D·(1 − 1,7·ΔT/50)·s_IMC·(1 − 0,6·desmielinização); k = 4,4 (α), 4,6 (II, III, γ, B)</td><td>LITERATURA + DERIVADO</td></tr>
-    <tr><td>Densidade</td><td class="mono">idade (−26 % até a 8ª década), &gt;60 anos fibras grandes −8 %/década, HbA1c −1 %/ponto, DM −1,5 %/ano</td><td>LITERATURA como proxy; PREMISSA</td></tr>
-    <tr><td>Latência motora</td><td class="mono">comprimento/VC_α + 0,8 ms</td><td>DERIVADO + PREMISSA</td></tr>
-  </table></div>
-  <p><span class="mono">AxonStage.rebuildFascicle()</span> refaz o nível 3 com <span class="mono">AxonMorpho.fascSpec()</span>. O trajeto do axônio segue a raiz modelada, o nervo modelado e termina no centróide do músculo (placa motora).</p>
-  <p><span class="mono">js/axongraph.js</span> (<span class="mono">AxonGraph</span>): <span class="mono">build(foco)</span> devolve nós (camadas 0–7) e arestas com nível 1–4, etiqueta e referências; renderer Three.js próprio da janela; segue <span class="mono">axon:reflex</span> e <span class="mono">axon:structure</span>.</p>
-  <p>API: <span class="mono">POST /api/morpho/predict</span> com <span class="mono">{"nerve": "Nervo sural", "patient": {"age": 70, "height": 190, "hba1c": 8.5}}</span>.</p>
-</section>
-
-<section id="v08">
-  <h2>Módulos da v0.8</h2>
   <div class="scroll"><table class="stack">
     <tr><th>Arquivo</th><th>Global</th><th>Responsabilidade</th></tr>
     <tr><td class="mono">js/workbench.js</td><td class="mono">AxonWorkbench</td><td>Ícones da barra, modo zen, trilhos das laterais, cartões destacáveis, tipos de exploração, instrumentos, guia.</td></tr>
@@ -513,7 +529,6 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
   </table></div>
   <p>Pesos nominais em <code>AxonPhysio.W0</code>; o desfecho varia cada peso uniformemente em ±40 % e relata mediana, faixa 10–90 % e P(EVA final ≤ 70 % da inicial). Dor nociplástica atenua o portão (×0,6) e reforça a via descendente (×1,15).</p>
 </section>
-
 <section id="casos">
   <h2>Casos clínicos em JSON (axon-case/1)</h2>
   <div class="scroll"><table class="stack">
@@ -531,7 +546,59 @@ def Ith(D, r, **kw): return VTH / h(D, r, **kw)        # A</code></pre>
   <div class="note warn"><b>LGPD.</b> A importação recusa campos de identificação (nome, CPF, RG, CNS, e-mail, telefone, endereço, prontuário, data de nascimento). Casos importados ficam só no navegador de quem importou. Use casos fictícios ou anonimizados.</div>
   <p>Exemplo completo: <code>docs/caso-exemplo.json</code>.</p>
 </section>
+<section id="perfil">
+  <h2>Contexto do usuário (profissão × procedimento)</h2>
 
+  <p><span class="mono">js/profile.js</span> (<span class="mono">AxonProfile</span>): <span class="mono">ROLES</span> define, por profissão, os aplicativos do dock (<span class="mono">dock</span>), os ícones da área de trabalho (<span class="mono">desk</span>), o cartão de variações (<span class="mono">vari</span>) e os atalhos (<span class="mono">quick</span>). <span class="mono">PROCS</span> define, por procedimento, as modalidades (<span class="mono">mods</span>, a primeira é a padrão), o instrumento (<span class="mono">tray</span>), a aba do atlas, o cenário de Variações (<span class="mono">sc</span>) e o capítulo do livro. <span class="mono">apply()</span> marca com <span class="mono">data-ctxoff</span> o que não pertence ao contexto (CSS <span class="mono">display:none</span>) e roda de novo, uma vez por quadro, quando o DOM muda (MutationObserver), porque o painel direito e o dock são redesenhados. Estado em <span class="mono">localStorage["axon.profile.v1"]</span>; <span class="mono">?perfil=</span> e <span class="mono">?proc=</span> na URL; evento <span class="mono">axon:context</span>. Nenhum cálculo depende do contexto.</p>
+  <div class="scroll"><table class="stack"><tr><th>Código</th><th>Perfil ou procedimento</th></tr>
+    <tr><td class="mono">fisio · med · estud · fis</td><td>fisioterapeuta, médico(a), estudante, físico(a)</td></tr>
+    <tr><td class="mono">acup · ea · aur · tens · scs · us · histo · all</td><td>acupuntura e acupressão, eletroacupuntura, auriculoterapia e taVNS, TENS, estimulação medular e kHz, ultrassom focalizado, histotripsia, todas</td></tr></table></div>
+  <p>Para acrescentar um procedimento, inclua uma entrada em <span class="mono">PROCS</span> com as modalidades existentes em <span class="mono">MODS</span> (<span class="mono">data.js</span>); para uma profissão, uma entrada em <span class="mono">ROLES</span> com ids do Dock e dos ícones da área de trabalho. Não há outro lugar a alterar.</p>
+</section>
+
+<section id="ia">
+  <h2>IA contextual (App 7 e App 8)</h2>
+  <figure class="board">
+    <svg viewBox="0 0 800 180" role="img" aria-label="Cadeia de failover de IA">
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#ffd36b"/></marker></defs>
+      <g font-size="12" fill="#e9f3ef" text-anchor="middle">
+        <rect x="10" y="60" width="120" height="50" rx="10" fill="#1c3e48"/><text x="70" y="90">pergunta</text>
+        <rect x="170" y="60" width="110" height="50" rx="10" fill="#2a3448" stroke="#ff8a3d"/><text x="225" y="84">anthropic</text><text x="225" y="100" font-size="10.5" fill="#9fc">AI_MODEL</text>
+        <rect x="300" y="60" width="110" height="50" rx="10" fill="#2a3448" stroke="#ff8a3d"/><text x="355" y="84">openai</text><text x="355" y="100" font-size="10.5" fill="#9fc">pausa se falhar</text>
+        <rect x="430" y="60" width="110" height="50" rx="10" fill="#2a3448" stroke="#ff8a3d"/><text x="485" y="90">groq · gemini …</text>
+        <rect x="580" y="20" width="200" height="50" rx="10" fill="#173a2a" stroke="#3ee6a0"/><text x="680" y="42">resposta + provedor</text><text x="680" y="58" font-size="10.5" fill="#bfe">etiqueta HIPÓTESE</text>
+        <rect x="580" y="100" width="200" height="50" rx="10" fill="#3a1d1d" stroke="#ff5d5d"/><text x="680" y="122">fallback offline</text><text x="680" y="138" font-size="10.5" fill="#fbb">FAQ do livro · dicionários</text>
+      </g>
+      <g stroke="#ffd36b" stroke-width="1.8" fill="none" marker-end="url(#a5)"><path d="M130 85h38"/><path d="M280 85h18"/><path d="M410 85h18"/><path d="M540 75 L578 50"/><path d="M540 95 L578 120"/></g>
+    </svg>
+  </figure>
+  <figcaption><b>Prancha T4.</b> Ordem por <code>AI_PROVIDERS</code>; provedor que falha (rede, 429, 5xx, chave inválida) entra em pausa crescente (<code>AI_COOLDOWN_S</code>).</figcaption>
+  <ul>
+    <li>Chaves lidas <b>apenas</b> do ambiente do container; nunca logadas nem devolvidas (<code>/api/ai/status</code> lista só nomes de provedores).</li>
+    <li>O prompt do Axon Bot proíbe inventar números, prescrever parâmetros e afirmar eficácia; números entram só pelo campo <code>context</code>, vindos do núcleo.</li>
+    <li>O tradutor preserva símbolos, unidades, equações e etiquetas; a interface usa dicionários estáticos (pt, en, es, zh, hi).</li>
+  </ul>
+</section>
+<section id="portal">
+  <h2>Portal, painel e feeds</h2>
+
+  <p><code>backend/app/portal.py</code> guarda notícias, agenda, linha do tempo, mídia, episódios, inscritos e chamados num único <code>portal.json</code> em <code>PORTAL_DIR</code> (volume <code>./data/portal:/srv/portal</code>, dono 10001, criado pelo <code>setup_vps.sh</code>), com trava <code>fcntl</code> e gravação atômica. O primeiro arranque usa <code>seed_portal.json</code> (gerado por <code>scripts/build_portal_seed.py</code>); cada versão nova de <code>release.json</code> vira notícia e marco automaticamente.</p>
+  <div class="scroll"><table class="stack"><tr><th>Rota</th><th>Uso</th></tr>
+  <tr><td><code>GET /api/portal/public</code></td><td>Só itens <code>publicado</code>.</td></tr>
+  <tr><td><code>/feed.xml</code> · <code>/podcast.xml</code> · <code>/agenda.ics</code></td><td>RSS 2.0, RSS com <code>enclosure</code> (só episódios com áudio) e iCalendar (fuso America/Sao_Paulo).</td></tr>
+  <tr><td><code>POST /api/portal/subscribe</code> · <code>/support</code></td><td>Consentimento obrigatório; limite por IP; descadastro por token apaga o registro.</td></tr>
+  <tr><td><code>/api/portal/admin/*</code></td><td><code>Authorization: Bearer ADMIN_TOKEN</code>: <code>all</code>, <code>apply</code> (create, update, publish, unpublish, archive, delete), <code>assist</code>, <code>upload</code> (corpo bruto, até 80 MB; MIME em lista fechada), <code>episodes/{id}/tts</code>, <code>newsletter/draft</code>, <code>newsletter/send</code>, <code>subscribers.csv</code>, <code>tickets/{id}</code>.</td></tr></table></div>
+  <p><b>Assistente:</b> o modelo recebe o esquema, um índice do conteúdo atual e o material colado, e responde JSON <code>{message, ops}</code>; <code>clean()</code> descarta campos fora do esquema e valores fora das listas, e o painel mostra cada operação com o valor anterior antes de aplicar. <b>Voz:</b> com <code>OPENAI_API_KEY</code>, <code>tts()</code> gera MP3 (<code>PODCAST_VOICE</code>); sem chave, a página lê o roteiro com <code>speechSynthesis</code>. <b>E-mail:</b> <code>SMTP_HOST/PORT/USER/PASS/FROM</code> (STARTTLS). O proxy do host e o nginx do container aceitam 100 MB em <code>/api/portal/admin/upload</code>.</p>
+
+</section>
+
+<section id="atlas">
+  <h2>Atlas visual: anatomia renderizada com camada esquemática</h2>
+  <p class="lead">Capturas geradas por <span class="mono">scripts/doc_capture/cap.js</span> (Playwright, câmera e âncoras 3D projetadas) e compostas por <span class="mono">scripts/build_doc_figures.py</span>.</p>
+  <figure class="anat" data-id="perna"><input type="checkbox" class="anat-cb" id="anat-perna" checked><div class="anat-st"><img src="img/anat/perna.jpg" alt="Membro inferior direito: músculos, nervos e o axônio motor até a placa" loading="lazy"><svg class="anat-sv" viewBox="0 0 1600 1000" aria-hidden="true"><g class="ac" style="--c:#ffd166"><path d="M796,43 L265,43 L239,43" class="ld"/><circle cx="796" cy="43" r="7" class="an"/><circle cx="796" cy="43" r="15" class="ar"/><rect x="36" y="24" width="203" height="38" rx="19" class="lb"/><circle cx="56" cy="43" r="13" class="nb"/><text x="56" y="49" class="nt">1</text><text x="78" y="50" class="tx">Nervo femoral</text></g><g class="ac" style="--c:#ffd166"><path d="M777,759 L253,797 L227,797" class="ld"/><circle cx="777" cy="759" r="7" class="an"/><circle cx="777" cy="759" r="15" class="ar"/><rect x="36" y="778" width="191" height="38" rx="19" class="lb"/><circle cx="56" cy="797" r="13" class="nb"/><text x="56" y="803" class="nt">2</text><text x="78" y="804" class="tx">Nervo tibial</text></g><g class="ac" style="--c:#ffd166"><path d="M746,636 L334,647 L308,647" class="ld"/><circle cx="746" cy="636" r="7" class="an"/><circle cx="746" cy="636" r="15" class="ar"/><rect x="36" y="628" width="272" height="38" rx="19" class="lb"/><circle cx="56" cy="647" r="13" class="nb"/><text x="56" y="653" class="nt">3</text><text x="78" y="654" class="tx">Nervo fibular comum</text></g><g class="ac" style="--c:#ff9a5c"><path d="M777,719 L288,697 L262,697" class="ld"/><circle cx="777" cy="719" r="7" class="an"/><circle cx="777" cy="719" r="15" class="ar"/><rect x="36" y="678" width="226" height="38" rx="19" class="lb"/><circle cx="56" cy="697" r="13" class="nb"/><text x="56" y="703" class="nt">4</text><text x="78" y="704" class="tx">Tibial anterior</text></g><g class="ac" style="--c:#ff9a5c"><path d="M788,596 L253,597 L227,597" class="ld"/><circle cx="788" cy="596" r="7" class="an"/><circle cx="788" cy="596" r="15" class="ar"/><rect x="36" y="578" width="191" height="38" rx="19" class="lb"/><circle cx="56" cy="597" r="13" class="nb"/><text x="56" y="603" class="nt">5</text><text x="78" y="604" class="tx">Gastrocnêmio</text></g><g class="ac" style="--c:#ff9a5c"><path d="M748,251 L265,251 L239,251" class="ld"/><circle cx="748" cy="251" r="7" class="an"/><circle cx="748" cy="251" r="15" class="ar"/><rect x="36" y="232" width="203" height="38" rx="19" class="lb"/><circle cx="56" cy="251" r="13" class="nb"/><text x="56" y="257" class="nt">6</text><text x="78" y="258" class="tx">Vasto lateral</text></g><g class="ac" style="--c:#ff9a5c"><path d="M786,180 L253,180 L227,180" class="ld"/><circle cx="786" cy="180" r="7" class="an"/><circle cx="786" cy="180" r="15" class="ar"/><rect x="36" y="161" width="191" height="38" rx="19" class="lb"/><circle cx="56" cy="180" r="13" class="nb"/><text x="56" y="186" class="nt">7</text><text x="78" y="187" class="tx">Reto femoral</text></g><g class="ac" style="--c:#e08cff"><path d="M779,508 L566,497 L540,497" class="ld"/><circle cx="779" cy="508" r="7" class="an"/><circle cx="779" cy="508" r="15" class="ar"/><rect x="36" y="478" width="504" height="38" rx="19" class="lb"/><circle cx="56" cy="497" r="13" class="nb"/><text x="56" y="503" class="nt">8</text><text x="78" y="504" class="tx">Axônio motor α (raiz L5 → placa motora)</text></g><g class="ac" style="--c:#e08cff"><path d="M777,719 L485,747 L459,747" class="ld"/><circle cx="777" cy="719" r="7" class="an"/><circle cx="777" cy="719" r="15" class="ar"/><rect x="36" y="728" width="423" height="38" rx="19" class="lb"/><circle cx="56" cy="747" r="13" class="nb"/><text x="56" y="753" class="nt">9</text><text x="78" y="754" class="tx">Placa motora (zona de inervação)</text></g><g class="ac" style="--c:#ff6fa8"><path d="M772,590 L276,547 L250,547" class="ld"/><circle cx="772" cy="590" r="7" class="an"/><circle cx="772" cy="590" r="15" class="ar"/><rect x="36" y="528" width="214" height="38" rx="19" class="lb"/><circle cx="56" cy="547" r="13" class="nb"/><text x="56" y="553" class="nt">10</text><text x="78" y="554" class="tx">ST36 · Zusanli</text></g><g class="ac" style="--c:#ff6fa8"><path d="M811,843 L1300,843 L1326,843" class="ld"/><circle cx="811" cy="843" r="7" class="an"/><circle cx="811" cy="843" r="15" class="ar"/><rect x="1326" y="824" width="238" height="38" rx="19" class="lb"/><circle cx="1346" cy="843" r="13" class="nb"/><text x="1346" y="849" class="nt">11</text><text x="1368" y="850" class="tx">SP6 · Sanyinjiao</text></g></svg></div><figcaption><div class="anat-h"><b>Membro inferior direito: músculos, nervos e o axônio motor até a placa</b><label for="anat-perna" class="anat-tg">camada esquemática</label></div><p>Profundidade “Músculos”: pele quase transparente, músculos, vasos e trajetos nervosos (em amarelo os nervos do plexo lombossacral). Em lilás, o prolongamento do axônio α da raiz L5 pelo nervo fibular até a placa motora do tibial anterior, traçado pelo preditor morfométrico.</p><div class="anat-lg"><span><i style="background:#e08cff"></i>axônio / placa motora</span> <span><i style="background:#ff9a5c"></i>músculo</span> <span><i style="background:#ffd166"></i>nervo</span> <span><i style="background:#ff6fa8"></i>ponto reflexo</span><span class="tag t-mod">CAPTURA DO SIMULADOR</span><span class="tag t-pre">ANATOMIA BODYPARTS3D · TRAJETOS NERVOSOS: PREMISSA DIDÁTICA</span></div></figcaption></figure>
+  <figure class="anat" data-id="nivel3"><input type="checkbox" class="anat-cb" id="anat-nivel3" checked><div class="anat-st"><img src="img/anat/nivel3.jpg" alt="Nível 3 · fascículo com calibres previstos para o paciente" loading="lazy"><svg class="anat-sv" viewBox="0 0 1600 1000" aria-hidden="true"><g class="ac" style="--c:#e9f6f8"><path d="M738,258 L648,258 L622,258" class="ld"/><circle cx="738" cy="258" r="7" class="an"/><circle cx="738" cy="258" r="15" class="ar"/><rect x="36" y="239" width="586" height="38" rx="19" class="lb"/><circle cx="56" cy="258" r="13" class="nb"/><text x="56" y="264" class="nt">1</text><text x="78" y="265" class="tx">Epineuro · colágeno, adipócitos, vasa nervorum</text></g><g class="ac" style="--c:#e9f6f8"><path d="M1034,449 L1080,449 L1106,449" class="ld"/><circle cx="1034" cy="449" r="7" class="an"/><circle cx="1034" cy="449" r="15" class="ar"/><rect x="1106" y="430" width="458" height="38" rx="19" class="lb"/><circle cx="1126" cy="449" r="13" class="nb"/><text x="1126" y="455" class="nt">2</text><text x="1148" y="456" class="tx">Perineuro (barreira hemato-nervosa)</text></g><g class="ac" style="--c:#e9f6f8"><path d="M1226,641 L918,641 L944,641" class="ld"/><circle cx="1226" cy="641" r="7" class="an"/><circle cx="1226" cy="641" r="15" class="ar"/><rect x="944" y="622" width="620" height="38" rx="19" class="lb"/><circle cx="964" cy="641" r="13" class="nb"/><text x="964" y="647" class="nt">3</text><text x="986" y="648" class="tx">Endoneuro · fibras mielinizadas e feixes de Remak</text></g><g class="ac" style="--c:#e9f6f8"><path d="M693,177 L450,177 L424,177" class="ld"/><circle cx="693" cy="177" r="7" class="an"/><circle cx="693" cy="177" r="15" class="ar"/><rect x="36" y="158" width="388" height="38" rx="19" class="lb"/><circle cx="56" cy="177" r="13" class="nb"/><text x="56" y="183" class="nt">4</text><text x="78" y="184" class="tx">Eletrodo cuff (Pt + silicone)</text></g><g class="ac" style="--c:#e9f6f8"><path d="M692,334 L706,334 L680,334" class="ld"/><circle cx="692" cy="334" r="7" class="an"/><circle cx="692" cy="334" r="15" class="ar"/><rect x="36" y="314" width="644" height="38" rx="19" class="lb"/><circle cx="56" cy="334" r="13" class="nb"/><text x="56" y="340" class="nt">5</text><text x="78" y="340" class="tx">Ramo colateral · 19 Aβ + 15 Aδ dos fascículos 2, 6…</text></g><g class="ac" style="--c:#e9f6f8"><path d="M655,705 L706,705 L680,705" class="ld"/><circle cx="655" cy="705" r="7" class="an"/><circle cx="655" cy="705" r="15" class="ar"/><rect x="36" y="686" width="644" height="38" rx="19" class="lb"/><circle cx="56" cy="705" r="13" class="nb"/><text x="56" y="711" class="nt">6</text><text x="78" y="712" class="tx">Plexo intrafascicular: axônios trocam de fascículo…</text></g></svg></div><figcaption><div class="anat-h"><b>Nível 3 · fascículo com calibres previstos para o paciente</b><label for="anat-nivel3" class="anat-tg">camada esquemática</label></div><p>Corte do nervo com epineuro, perineuro em lamelas e endoneuro. A composição e o calibre das fibras seguem o preditor morfométrico (Aα lilás, Aβ azul, Aγ verde-água, Aδ laranja); fibras recrutadas brilham.</p><div class="anat-lg"><span><i style="background:#e9f6f8"></i>estrutura</span><span class="tag t-mod">CAPTURA DO SIMULADOR</span><span class="tag t-pre">ANATOMIA BODYPARTS3D · TRAJETOS NERVOSOS: PREMISSA DIDÁTICA</span></div></figcaption></figure>
+  <figure class="anat" data-id="tronco"><input type="checkbox" class="anat-cb" id="anat-tronco" checked><div class="anat-st"><img src="img/anat/tronco.jpg" alt="Tronco: vísceras, vago e cadeia simpática" loading="lazy"><svg class="anat-sv" viewBox="0 0 1600 1000" aria-hidden="true"><g class="ac" style="--c:#c99bff"><path d="M814,309 L1405,309 L1431,309" class="ld"/><circle cx="814" cy="309" r="7" class="an"/><circle cx="814" cy="309" r="15" class="ar"/><rect x="1431" y="290" width="133" height="38" rx="19" class="lb"/><circle cx="1451" cy="309" r="13" class="nb"/><text x="1451" y="315" class="nt">1</text><text x="1473" y="316" class="tx">Coração</text></g><g class="ac" style="--c:#c99bff"><path d="M738,233 L184,233 L158,233" class="ld"/><circle cx="738" cy="233" r="7" class="an"/><circle cx="738" cy="233" r="15" class="ar"/><rect x="36" y="214" width="122" height="38" rx="19" class="lb"/><circle cx="56" cy="233" r="13" class="nb"/><text x="56" y="239" class="nt">2</text><text x="78" y="240" class="tx">Pulmão</text></g><g class="ac" style="--c:#c99bff"><path d="M737,440 L184,440 L158,440" class="ld"/><circle cx="737" cy="440" r="7" class="an"/><circle cx="737" cy="440" r="15" class="ar"/><rect x="36" y="421" width="122" height="38" rx="19" class="lb"/><circle cx="56" cy="440" r="13" class="nb"/><text x="56" y="446" class="nt">3</text><text x="78" y="447" class="tx">Fígado</text></g><g class="ac" style="--c:#c99bff"><path d="M850,457 L1393,457 L1419,457" class="ld"/><circle cx="850" cy="457" r="7" class="an"/><circle cx="850" cy="457" r="15" class="ar"/><rect x="1419" y="438" width="145" height="38" rx="19" class="lb"/><circle cx="1439" cy="457" r="13" class="nb"/><text x="1439" y="463" class="nt">4</text><text x="1461" y="464" class="tx">Estômago</text></g><g class="ac" style="--c:#c99bff"><path d="M734,539 L149,539 L123,539" class="ld"/><circle cx="734" cy="539" r="7" class="an"/><circle cx="734" cy="539" r="15" class="ar"/><rect x="36" y="520" width="87" height="38" rx="19" class="lb"/><circle cx="56" cy="539" r="13" class="nb"/><text x="56" y="545" class="nt">5</text><text x="78" y="546" class="tx">Rim</text></g><g class="ac" style="--c:#6ee7a8"><path d="M815,151 L1370,151 L1396,151" class="ld"/><circle cx="815" cy="151" r="7" class="an"/><circle cx="815" cy="151" r="15" class="ar"/><rect x="1396" y="132" width="168" height="38" rx="19" class="lb"/><circle cx="1416" cy="151" r="13" class="nb"/><text x="1416" y="157" class="nt">6</text><text x="1438" y="158" class="tx">Nervo vago</text></g><g class="ac" style="--c:#6ee7a8"><path d="M794,180 L300,180 L274,180" class="ld"/><circle cx="794" cy="180" r="7" class="an"/><circle cx="794" cy="180" r="15" class="ar"/><rect x="36" y="161" width="238" height="38" rx="19" class="lb"/><circle cx="56" cy="180" r="13" class="nb"/><text x="56" y="186" class="nt">7</text><text x="78" y="187" class="tx">Tronco simpático</text></g><g class="ac" style="--c:#ffd166"><path d="M955,361 L1254,361 L1280,361" class="ld"/><circle cx="955" cy="361" r="7" class="an"/><circle cx="955" cy="361" r="15" class="ar"/><rect x="1280" y="342" width="284" height="38" rx="19" class="lb"/><circle cx="1300" cy="361" r="13" class="nb"/><text x="1300" y="367" class="nt">8</text><text x="1322" y="368" class="tx">Nervo intercostal T6</text></g><g class="ac" style="--c:#ffd166"><path d="M942,521 L1242,521 L1268,521" class="ld"/><circle cx="942" cy="521" r="7" class="an"/><circle cx="942" cy="521" r="15" class="ar"/><rect x="1268" y="502" width="296" height="38" rx="19" class="lb"/><circle cx="1288" cy="521" r="13" class="nb"/><text x="1288" y="527" class="nt">9</text><text x="1310" y="528" class="tx">Nervo intercostal T10</text></g></svg></div><figcaption><div class="anat-h"><b>Tronco: vísceras, vago e cadeia simpática</b><label for="anat-tronco" class="anat-tg">camada esquemática</label></div><p>Profundidade “Vísceras e nervos”: sem pele e sem músculos. Vago e tronco simpático na cor autonômica; nervos intercostais segmentares; zonas de Head ativas.</p><div class="anat-lg"><span><i style="background:#6ee7a8"></i>autonômico</span> <span><i style="background:#ffd166"></i>nervo</span> <span><i style="background:#c99bff"></i>órgão</span><span class="tag t-mod">CAPTURA DO SIMULADOR</span><span class="tag t-pre">ANATOMIA BODYPARTS3D · TRAJETOS NERVOSOS: PREMISSA DIDÁTICA</span></div></figcaption></figure>
+</section>
 <section id="infra">
   <h2>Implantação na VPS</h2>
   <p>A VPS é compartilhada com outras aplicações LACibermedicina. Por isso o axon segue a mesma regra das demais: <b>nenhuma porta abaixo de 1024 e nenhuma porta ocupada</b>; o HTTPS é atendido pelo proxy que já existe no host.</p>
@@ -548,7 +615,6 @@ sudo AXON_PROFILES=collab,data bash scripts/setup_vps.sh voce@dominio
 cd /opt/axon && docker compose ps && docker compose logs --tail=80 api web
 curl -fsS http://127.0.0.1:$(grep ^HTTP_PORT= .env | cut -d= -f2)/api/health</code></pre>
 </section>
-
 <section id="cicd">
   <h2>CI/CD e credenciais pelo GitHub (<code>SERVIDOR_ENV</code>)</h2>
   <figure class="board">
@@ -580,8 +646,8 @@ GROQ_API_KEY=gsk_...
 GEMINI_API_KEY=AIza...
 AI_PROVIDERS=anthropic,groq,gemini</code></pre>
   <div class="note ok"><b>Garantias do <code>merge-env.sh</code>:</b> aceita só chaves da lista de IA (aliases como <code>CLAUDE_API_KEY → ANTHROPIC_API_KEY</code>); ignora <code>JWT_SECRET</code>, senhas de banco e quaisquer outras; valor vazio não apaga o existente; não imprime valores; reinicia só a <code>api</code> e só se algo mudou. Testado: <code>JWT_SECRET=hack</code> no payload foi ignorado e o arquivo ficou em 600.</div>
+  <div class="note">O passo <b>Shell scripts e Compose</b> do job <span class="mono">test</span> cria um <span class="mono">.env</span> vazio antes de <span class="mono">docker compose config</span>: o Compose exige o arquivo declarado em <span class="mono">env_file</span>, e o CI não tem segredos. As actions usam versões que rodam em Node 24 (<span class="mono">checkout@v5</span>, <span class="mono">setup-python@v6</span>).</div>
 </section>
-
 <section id="entrega">
   <h2>Entrega contínua e versões</h2>
   <p class="lead">Toda alteração enviada à <code>main</code> que passa nos testes vira uma versão numerada, com notas, e chega sozinha a axon.m3d.pro.</p>
@@ -624,7 +690,7 @@ python3 scripts/release.py notes       # notas da versão atual
 python3 scripts/release.py json        # regenera frontend/release.json e js/release.js</code></pre>
   <h3>Onde a versão aparece</h3>
   <ul>
-    <li><b>App:</b> pílula <code>v0.2.0-alpha</code> no topo e ícone “Atualizações” no Dock — versão, commit, data do build e o histórico completo. A cada 3 min o app consulta <code>/release.json</code>; se a VPS já tiver versão nova, mostra um aviso com o número de alterações e o botão “Recarregar”.</li>
+    <li><b>App:</b> pílula <code>v0.16.1-alpha</code> no topo e ícone “Atualizações” no Dock — versão, commit, data do build e o histórico completo. A cada 3 min o app consulta <code>/release.json</code>; se a VPS já tiver versão nova, mostra um aviso com o número de alterações e o botão “Recarregar”.</li>
     <li><b>API:</b> <code>GET /api/health</code> (campo <code>version</code>) e <code>GET /api/release</code> (registro completo).</li>
     <li><b>GitHub:</b> tag <code>vX</code>, Release com as notas e resumo no job do Actions.</li>
     <li><b>Página do projeto:</b> cada versão vira uma notícia na seção “Notícias e atualizações”.</li>
@@ -632,8 +698,9 @@ python3 scripts/release.py json        # regenera frontend/release.json e js/rel
   </ul>
   <div class="note"><b>Permissões necessárias.</b> O job <code>release</code> faz push do commit de versão e da tag com o <code>GITHUB_TOKEN</code> (<code>permissions: contents: write</code>). Se a <code>main</code> tiver proteção de branch, libere o bot do Actions ou troque por um token de app. Para desligar só o push por SSH, crie a variável <code>DEPLOY_MODE=off</code> — o timer da VPS continua atualizando. Para pausar tudo na VPS: <code>AUTOUPDATE=0</code> no <code>.env</code>.</div>
   <div class="note ok"><b>Testado nesta versão:</b> a subida automática (correção → 0.2.1; recurso → 0.3.0) e o <code>autoupdate.sh</code> contra um repositório simulado — atualiza, não repete quando já está em dia e, diante de uma versão que falha na saúde, volta à anterior e marca a tag como ruim.</div>
+  <h3>Um deploy por vez</h3>
+  <p>O deploy por SSH (CI) e o <span class="mono">autoupdate.sh</span> da VPS podem disparar juntos. <span class="mono">deploy.sh</span> toma uma trava exclusiva em <span class="mono">data/status/.deploy.lock</span> (espera até 10 min) e repete <span class="mono">docker compose up</span> até 3 vezes se o daemon ainda estiver removendo o contêiner anterior. A checagem de porta reconhece como do axon a porta configurada em contêineres do projeto em qualquer estado (<span class="mono">docker inspect</span>), inclusive parados ou em remoção.</p>
 </section>
-
 <section id="seguranca">
   <h2>Segurança e LGPD</h2>
   <div class="scroll"><table class="stack">
@@ -644,23 +711,23 @@ python3 scripts/release.py json        # regenera frontend/release.json e js/rel
     <tr><td>XSS / clickjacking</td><td>CSP restrita (self + cdnjs + Google Fonts), X-Frame-Options, nosniff, HSTS; textos do usuário inseridos via <code>textContent</code></td></tr>
     <tr><td>Dados pessoais</td><td>Perfis anatômicos com lista branca de campos geométricos (422 para o resto); salas sem persistência; IA recebe só texto de interface</td></tr>
     <tr><td>Abuso da API</td><td><code>max_length</code> em entradas de IA; limite de payload 2 MB no nginx; sala WebSocket ≤ 12 pares, 64 KB por mensagem</td></tr>
-    <tr><td>Acesso (RBAC)</td><td>v0.1 é pública e somente leitura. RBAC (visitante, estudante, docente, admin) com JWT está planejado para v0.3, quando houver persistência</td></tr>
+    <tr><td>Acesso</td><td>Simulador público e somente leitura; portal administrado com <span class="mono">ADMIN_TOKEN</span> (Bearer); diário de bordo com token de edição por publicação. RBAC com JWT continua planejado para quando houver persistência de usuários.</td></tr>
   </table></div>
 </section>
-
 <section id="testes">
   <h2>Testes</h2>
 <pre><code>cd backend
 pip install -r requirements-dev.txt
-python -m pytest -q            # 28 passed (+4 de API quando fastapi/httpx instalados)
+python -m pytest -q            # 47 passed, 1 skipped (v0.16)
 python -m core.bio_model       # grava res.json e imprime os benchmarks</code></pre>
   <div class="grid3">
     <div class="card"><h4>Regressão</h4><p>Valores do livro com tolerância contratual (§22.5).</p></div>
     <div class="card"><h4>Propriedades</h4><p>Invariâncias, convergência, monotonicidade, domínio, semente.</p></div>
     <div class="card"><h4>Contrato</h4><p>API: envelope, recusa 422, LGPD; IA offline sem chaves; chaves nunca expostas.</p></div>
   </div>
+  <h3>Frontend</h3>
+  <p>Sem suíte automatizada no CI. Antes de cada versão, o navegador é testado sem interface (Playwright + Chrome): abertura sem erros de página, janelas novas, paridade do núcleo JS com o Python (<span class="mono">Ith(3)/Ith(9)</span> e prova de conceito "idêntico") e tempo até <span class="mono">axon:ready</span> com rede limitada (<span class="mono">scripts/doc_capture/loadtime.js</span> com <span class="mono">srv_gz.py</span>, que imita o gzip do nginx).</p>
 </section>
-
 <section id="contrib">
   <h2>Contribuição</h2>
   <ul>
@@ -672,7 +739,6 @@ python -m core.bio_model       # grava res.json e imprime os benchmarks</code></
     <li>Branches curtas a partir de <code>main</code>; PR com CI verde; o deploy roda só a partir de <code>main</code>.</li>
   </ul>
 </section>
-
 <section id="adr">
   <h2>Registro de decisões de arquitetura</h2>
   <div class="scroll"><table class="stack">
@@ -684,32 +750,40 @@ python -m core.bio_model       # grava res.json e imprime os benchmarks</code></
     <tr><td>005</td><td>Credenciais de IA via <code>SERVIDOR_ENV</code> + lista permitida</td><td>Convenção da organização; nunca sobrescrever segredos de dados</td></tr>
     <tr><td>006</td><td>IA nunca produz números</td><td>Integridade científica: números só do núcleo, com etiqueta</td></tr>
     <tr><td>007</td><td>Variações anatômicas como regras transparentes</td><td>Sem dados de treino validados; interface pronta para o modelo futuro</td></tr>
-  </table></div>
+  <tr><td>008</td><td>Código exibido por <span class="mono">Function.toString</span>, sem <span class="mono">eval</span></td><td>O texto mostrado é o que roda; compatível com a CSP sem <span class="mono">unsafe-eval</span></td></tr>
+    <tr><td>009</td><td>Referências com DOI/PMID só quando conferidas</td><td>Nada de citação inventada; o restante aparece sem identificador</td></tr>
+    <tr><td>010</td><td>Malhas pré-comprimidas no build e carga em segundo plano</td><td>Abertura cerca de 3× mais rápida sem perder funções</td></tr>
+    <tr><td>011</td><td>Contexto do usuário só filtra a interface</td><td>Os mesmos números em qualquer perfil; trocar de contexto nunca muda um resultado</td></tr></table></div>
 </section>
-
 <section id="roadmap">
   <h2>Roadmap</h2>
-  <div class="scroll"><table class="stack">
-    <tr><th>Versão</th><th>Escopo</th><th>Ligação com o livro</th></tr>
-    <tr><td>0.2</td><td>Formas de onda bifásicas; eletrodo não pontual; importação de campo FEM tabelado</td><td>§22.4 pontos de extensão</td></tr>
-    <tr><td>0.3</td><td>PostgreSQL + Neo4j (grafos de vias e dermátomos); RBAC; salas WebRTC completas</td><td>App 6 e App 8</td></tr>
-    <tr><td>0.4</td><td>Comparação com MRG/NEURON em pontos selecionados; Latin hypercube</td><td>Fase 0 (V&amp;V 40)</td></tr>
-    <tr><td>0.5</td><td>Importação de distribuições p(D) estimadas por RM de difusão</td><td>Substitui a premissa do fascículo</td></tr>
+  <p>Próximos passos técnicos, em ordem de dependência. Datas não são fixadas aqui; as fases experimentais pertencem ao projeto vinculado e dependem de aprovação.</p>
+  <div class="scroll"><table class="stack"><tr><th>Etapa</th><th>Escopo</th><th>Por quê</th></tr>
+    <tr><td>Membrana ativa</td><td>Modelo MRG (McIntyre et al., 2002) em NEURON ou port, nos mesmos pontos da grade</td><td>Disparo, propagação, bloqueio, força-duração realista (a cronaxia passiva fica abaixo de 20 µs)</td></tr>
+    <tr><td>Campo realista</td><td>Elementos finitos com perineuro e endoneuro; eletrodo não pontual; importação de campo tabelado</td><td>O perineuro altera bastante os limiares (Pelot et al., 2019)</td></tr>
+    <tr><td>Estímulo</td><td>Pulsos bifásicos, trens, frequência, temperatura</td><td>Hoje só pulso monofásico isolado</td></tr>
+    <tr><td>Fibras B e C</td><td>Cabo contínuo ativo para amielínicas</td><td>Hoje só estimativa passiva em Variações</td></tr>
+    <tr><td>Dose pelo calibre</td><td>Importar p(D) estimada por RM de difusão (AxCaliber)</td><td>Substituir a premissa do fascículo</td></tr>
+    <tr><td>Verificação formal</td><td>Comparação com MRG/NEURON, hipercubo latino, propagação de incerteza (ASME V&amp;V 40, Fase 0)</td><td>Pré-requisito de qualquer validação</td></tr>
+    <tr><td>Persistência</td><td>PostgreSQL + Neo4j; RBAC; salas WebRTC completas</td><td>Contas, grafos de vias e colaboração</td></tr>
   </table></div>
 </section>
 
 <section id="problemas">
   <h2>Solução de problemas</h2>
   <details><summary>Palco 3D vazio</summary><p>WebGL desativado ou bloqueio do cdnjs. Verifique <code>chrome://gpu</code>; em rede restrita, use a cópia local de <code>three.min.js</code>.</p></details>
-  <details><summary>“HTTP_PORT ocupada por outro serviço” no deploy</summary><p>Outro serviço tomou a porta. Rode <code>sudo bash scripts/setup_vps.sh &lt;email&gt;</code>: ele escolhe uma porta livre e atualiza o vhost.</p></details>
+  <details><summary>“HTTP_PORT ocupada por outro serviço” no deploy</summary><p>Desde a v0.15.1, contêineres do axon parados ou em remoção já não disparam esse erro. Se aparecer, outro serviço tomou a porta: rode <span class="mono">sudo bash scripts/setup_vps.sh &lt;email&gt;</span>, que escolhe uma porta livre e atualiza o vhost. Para ver quem ocupa: <span class="mono">sudo ss -ltnp | grep :20180</span>.</p></details>
   <details><summary>IA sempre em modo offline</summary><p>Confira <code>/api/ai/status</code>. Se <code>configured</code> estiver vazio, rode o workflow manualmente (Actions → ci-axon → Run workflow) e verifique o log do passo <i>sync-ai-env</i> (ele avisa se faltarem VPS_HOST/VPS_SSH_KEY).</p></details>
   <details><summary>Certificado não emitido</summary><p>O DNS ainda não aponta para a VPS. Depois de propagar: <code>sudo certbot --nginx -d axon.m3d.pro</code>.</p></details>
   <details><summary>Teste de regressão falhou após mudança</summary><p>Se a mudança foi intencional, atualize testes, <code>reference.js</code> e CHANGELOG juntos. Se não foi, procure alteração na ordem das operações de <code>h()</code>.</p></details>
+<details><summary>“removal of container … is already in progress” no deploy</summary><p>Dois <span class="mono">compose up</span> simultâneos (CI e autoupdate). Desde a v0.15 o <span class="mono">deploy.sh</span> usa trava e tenta de novo. Se persistir: <span class="mono">docker compose ps -a</span> e <span class="mono">docker rm -f</span> nos contêineres mortos do projeto.</p></details>
+<details><summary>CI falha em “Shell scripts e Compose” sem teste quebrado</summary><p>Falta de <span class="mono">.env</span> no checkout (Compose v5). O workflow cria um vazio; confira se o passo não foi alterado.</p></details>
+<details><summary>Músculos não aparecem</summary><p>Carregam em segundo plano depois da liberação; acompanhe a nota no palco e o evento <span class="mono">axon:muscles</span>. Na VPS, confira se <span class="mono">/anatomy/muscles.bin.gz</span> existe no contêiner web (gerado no Dockerfile).</p></details>
+<details><summary>Interface sem algumas funções</summary><p>É o contexto do usuário: chip no topo → trocar, ou “Mostrar a interface completa”. Para limpar: <span class="mono">localStorage.removeItem("axon.profile.v1")</span>.</p></details>
 </section>
-
 </main>
 </div>
-<footer>axon v0.16.0-alpha · Manual Técnico · <a href="../#novidades">página do projeto</a> · <a href="manual-usuario.html">manual do usuário</a> · autor do modelo: L. S. Teixeira (Ibilce/UNESP)</footer>
+<footer>axon v0.16.1-alpha · Manual Técnico · <a href="../#novidades">página do projeto</a> · <a href="manual-usuario.html">manual do usuário</a> · autor do modelo: L. S. Teixeira (Ibilce/UNESP)</footer>
 <script src="doc.js"></script>
 <script src="../js/boot.js"></script>
 <script src="../js/autotrans.js"></script>

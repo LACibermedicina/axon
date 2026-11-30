@@ -1,8 +1,20 @@
 {
- "version": "0.16.0-alpha",
- "sha": "8b13669",
- "built_at": "2026-11-29T23:02:01Z",
+ "version": "0.16.1-alpha",
+ "sha": "dev",
+ "built_at": "2026-11-30T12:44:59Z",
  "releases": [
+  {
+   "version": "0.16.1-alpha",
+   "date": "2026-11-30",
+   "summary": "Documentação completa reorganizada por tema e atualizada para a v0.16.",
+   "sections": {
+    "Documentação": [
+     "Manual do Usuário: reorganizado em Começar, Navegar, Simular, Estudar o modelo, Interpretar e Referência, no lugar das seções por versão. - Reescritos: Primeiros passos (página inicial, escolha do contexto, idiomas), Carregamento (músculos e níveis em segundo plano, tempos medidos) e a Anatomia da tela (barra superior, chip do contexto, ícones da área de trabalho, painel de propriedades, minimapa). - Novos capítulos: O paciente simulado, Pontos, atlas e mapas, Assistente e diário de bordo, Análise e variações, Prova de conceito, História e o estudo. - Acréscimos: limite da força-duração em \"O que os números autorizam\"; perguntas sobre contexto, músculos e agulha sem corrente; termos novos no glossário; histórico resumido de versões.",
+     "Manual Técnico: - Mapa único dos 44 módulos do frontend, no lugar das tabelas por versão. - Novos capítulos: Carregamento, com desempenho; Corpo do paciente e níveis; Atlas e referências; Interação, testes e diário; Contexto do usuário; Portal e feeds. - API: todas as rotas. - Atualizados: estrutura do repositório, testes (47), CI (.env vazio, Node 24), deploy com trava, segurança e acesso, roadmap e solução de problemas. - Novas decisões de arquitetura (ADR 008–011).",
+     "O índice dos dois manuais foi refeito, e as âncoras e os módulos de linha do tempo e prova de conceito foram conferidos no navegador."
+    ]
+   }
+  },
   {
    "version": "0.16.0-alpha",
    "date": "2026-11-29",
